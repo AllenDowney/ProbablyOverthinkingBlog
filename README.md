@@ -1,5 +1,11 @@
 # Probably Overthinking It Blog Archive
 
+> **Note (2026-10-16):** the archive itself (posts, inventory, classifications) is no longer kept in
+> this public repo. It lives in a private repo, with updated versions of these scripts (Blogger
+> URLs and draft status fixed; the downloader works without a password). The description below is
+> historical. The search database (Phase 4) was dropped: grep over a one-line-per-post index is
+> enough for ~400 posts.
+
 A complete archival system for the "Probably Overthinking It" blog, preserving all posts from both the current WordPress site and the original Blogger site in a searchable, accessible format.
 
 ## Overview
