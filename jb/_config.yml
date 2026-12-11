@@ -1,0 +1,35 @@
+# Book settings
+title: Probably Overthinking Blog
+author: Allen B. Downey
+
+execute:
+  execute_notebooks: 'off'
+
+repository:
+  url: https://github.com/AllenDowney/ProbablyOverthinkingBlog
+html:
+  use_repository_button: true
+
+parse:
+  myst_enable_extensions:
+    - amsmath
+    - colon_fence
+    - deflist
+    - dollarmath
+    - fieldlist
+    - html_admonition
+    - html_image
+    - linkify
+    - replacements
+    - smartquotes
+    - strikethrough
+    - substitution
+    - tasklist
+
+sphinx:
+  config:
+    mathjax_path: https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+    mathjax_config:
+      tex2jax:
+        inlineMath: [["$","$"], ["\\(", "\\)"]]
+    myst_update_mathjax: false

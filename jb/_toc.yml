@@ -1,0 +1,10 @@
+format: jb-book
+root: intro
+parts:
+- caption: Articles
+  chapters:
+  - file: fertility_blog
+  - file: abundance_blog
+  - file: tuesday
+  - file: bertrand
+  - file: migration
