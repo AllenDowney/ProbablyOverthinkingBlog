@@ -71,6 +71,10 @@ instance/
 # Sphinx documentation
 docs/_build/
 jb/_build/
+# Notebooks copied in by jb/build.sh
+jb/tuesday.ipynb
+jb/bertrand.ipynb
+jb/migration.ipynb
 
 # PyBuilder
 .pybuilder/
