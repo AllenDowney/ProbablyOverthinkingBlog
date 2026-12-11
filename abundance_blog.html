@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Estimating abundance is hard &#8212; Probably Overthinking Blog</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"tex2jax": {"inlineMath": [["$", "$"], ["\\(", "\\)"]]}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'abundance_blog';</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="The Girl Born on Tuesday" href="tuesday.html" />
+    <link rel="prev" title="The Low-fertility Club Is Less Exclusive" href="fertility_blog.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Probably Overthinking Blog</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    Probably Overthinking Blog
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Articles</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="fertility_blog.html">The Low-fertility Club Is Less Exclusive</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Estimating abundance is hard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tuesday.html">The Girl Born on Tuesday</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bertrand.html">Bertrand’s Boxes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">Population Growth and Migration</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/AllenDowney/ProbablyOverthinkingBlog" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Source repository"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/abundance_blog.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Estimating abundance is hard</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#background">Background</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-model">The model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-visit-more-than-once">Why visit more than once?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-catbird-data">The catbird data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-hierarchical-model-in-pymc">A hierarchical model in PyMC</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#more-in-the-notebook">More in the notebook</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="estimating-abundance-is-hard">
+<h1>Estimating abundance is hard<a class="headerlink" href="#estimating-abundance-is-hard" title="Link to this heading">#</a></h1>
+<p><em>Summary: If you visit a set of sites several times and record only whether you detected a species, you can estimate how many individuals there are – if you are willing to make some assumptions. Here’s how it works, with an implementation in PyMC.</em></p>
+<p>I’ve added a new example to the online version of <em>Think Bayes</em>: <a class="reference external" href="https://allendowney.github.io/ThinkBayes2/abundance.html">Estimating Abundance from Detections</a>.
+This article explains the method and shows one way to implement it in PyMC.</p>
+<p>This example is part of <a class="reference external" href="https://greenteapress.com/wp/think-bayes/?from=blog-abundance"><em>Think Bayes</em>, second edition</a>, which you can read online for free or order from <a class="reference external" href="https://bookshop.org/a/98697/9781492089469">Bookshop.org</a> or <a class="reference external" href="https://amzn.to/334eqGo">Amazon</a> (affiliate links).</p>
+<section id="background">
+<h2>Background<a class="headerlink" href="#background" title="Link to this heading">#</a></h2>
+<p>I started working on this in 2023, when I was working on the Zamba project at DrivenData.
+Zamba uses machine learning to identify species in videos from camera traps – for example, <a class="reference external" href="https://blog.drivendata.org/blog/zamba-find-takahe">takahē in New Zealand</a>.
+Once you can tell which species appear in a video, a natural next question is how many animals there are.
+Detections alone don’t answer that question: a camera that records a species ten times might have seen one animal ten times or ten animals once.</p>
+<p>I’m coming back to it now for two reasons.
+First, the samplers in PyMC are better now – including <a class="reference external" href="https://github.com/pymc-devs/nutpie">nutpie</a>, a fast implementation of the NUTS sampler.
+Second, with AI tools, I was able to develop and test several versions of the model quickly: a grid algorithm, a hierarchical model, and four ways of writing a marginalized model.</p>
+</section>
+<section id="the-model">
+<h2>The model<a class="headerlink" href="#the-model" title="Link to this heading">#</a></h2>
+<p>Suppose we visit each of <span class="math notranslate nohighlight">\(R\)</span> sites <span class="math notranslate nohighlight">\(T\)</span> times, and on each visit we record whether we detected the species.
+For each site, the data is <span class="math notranslate nohighlight">\(y\)</span>, the number of visits with a detection.</p>
+<p>The model I’ll use is from Royle and Nichols, <a class="reference external" href="https://doi.org/10.1890/0012-9658(2003)084%5B0777:EAFRPA%5D2.0.CO;2">“Estimating abundance from repeated presence–absence data or point counts”</a> (<em>Ecology</em>, 2003).
+It makes three assumptions:</p>
+<ul class="simple">
+<li><p>The number of individuals at each site, <span class="math notranslate nohighlight">\(N\)</span>, follows a Poisson distribution with mean <span class="math notranslate nohighlight">\(\lambda\)</span>, the same for all sites, and the sites are independent.</p></li>
+<li><p>The number of individuals at each site doesn’t change over the course of the survey.</p></li>
+<li><p>On each visit, each individual is detected with probability <span class="math notranslate nohighlight">\(r\)</span>, independently of the others and of other visits.</p></li>
+</ul>
+<p>We detect the species on a visit if we detect at least one individual, so the probability of a detection is</p>
+<div class="math notranslate nohighlight">
+\[p = 1 - (1 - r)^N\]</div>
+<p>The more birds there are, the more likely we are to detect at least one.
+Given <span class="math notranslate nohighlight">\(N\)</span>, the number of detections follows a binomial distribution with parameters <span class="math notranslate nohighlight">\(T\)</span> and <span class="math notranslate nohighlight">\(p\)</span>.</p>
+<p>As an example, suppose the mean number of birds per site is 0.5, and each bird is detected with probability 0.2 on each visit.
+Here’s the distribution of the number of detections in 11 visits.</p>
+<figure class="align-default" id="abundance-detections">
+<a class="reference internal image-reference" href="_images/abundance_detections.png"><img alt="_images/abundance_detections.png" src="_images/abundance_detections.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 2 </span><span class="caption-text">Distribution of the number of detections in 11 visits, with <span class="math notranslate nohighlight">\(\lambda = 0.5\)</span> and <span class="math notranslate nohighlight">\(r = 0.2\)</span>.</span><a class="headerlink" href="#abundance-detections" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>More than half of the sites have no detections – some because they have no birds and some because we missed the birds that were there.
+Separating those two kinds of zeros is the central problem.</p>
+</section>
+<section id="why-visit-more-than-once">
+<h2>Why visit more than once?<a class="headerlink" href="#why-visit-more-than-once" title="Link to this heading">#</a></h2>
+<p>With a single visit, the probability of no detection at a site turns out to be <span class="math notranslate nohighlight">\(e^{-\lambda r}\)</span>, so the data depend on <span class="math notranslate nohighlight">\(\lambda\)</span> and <span class="math notranslate nohighlight">\(r\)</span> only through their product.
+That means we can’t distinguish between a large number of birds that are hard to detect and a small number of birds that are easy to detect.</p>
+<p>But with repeated visits, we can.
+If there are many birds that are hard to detect, we expect more sites with detections on some visits and not others.
+If there are a few birds that are easy to detect, we expect more sites with detections on most visits or none.
+So the shape of the distribution of detections carries information about <span class="math notranslate nohighlight">\(\lambda\)</span> and <span class="math notranslate nohighlight">\(r\)</span> separately.</p>
+<p>To see the difference, I simulated 50 sites with <span class="math notranslate nohighlight">\(\lambda = 0.55\)</span> and <span class="math notranslate nohighlight">\(r = 0.18\)</span>, visited each one once and eleven times, and computed the posterior distribution of the parameters.</p>
+<figure class="align-default" id="abundance-ridge">
+<a class="reference internal image-reference" href="_images/abundance_ridge.png"><img alt="_images/abundance_ridge.png" src="_images/abundance_ridge.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 3 </span><span class="caption-text">Posterior distributions of <span class="math notranslate nohighlight">\(\lambda\)</span> and <span class="math notranslate nohighlight">\(r\)</span> from simulated data, with one visit (left) and eleven visits (right).
+The dotted line shows where <span class="math notranslate nohighlight">\(\lambda r\)</span> equals its true value.</span><a class="headerlink" href="#abundance-ridge" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>With one visit, the posterior distribution follows curves where <span class="math notranslate nohighlight">\(\lambda r\)</span> is constant: the data rule out combinations where the product is too big, but along each curve they can’t tell the difference.
+With eleven visits, the posterior is concentrated near the true values.
+Repeated visits make it possible to estimate abundance.</p>
+</section>
+<section id="the-catbird-data">
+<h2>The catbird data<a class="headerlink" href="#the-catbird-data" title="Link to this heading">#</a></h2>
+<p>As an example, I’ll use the data from Royle and Nichols, who analyzed detections of gray catbirds along one route of the North American Breeding Bird Survey in New Hampshire in 1991.
+The sites are 50 stops along the route, each surveyed 11 times by the same observer.
+Here’s the number of sites where catbirds were detected on 0 to 11 visits.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">num_visits</span> <span class="o">=</span> <span class="mi">11</span>
+<span class="n">freqs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">31</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Catbirds were detected at 19 of the 50 sites, never more than 7 times.</p>
+</section>
+<section id="a-hierarchical-model-in-pymc">
+<h2>A hierarchical model in PyMC<a class="headerlink" href="#a-hierarchical-model-in-pymc" title="Link to this heading">#</a></h2>
+<p>With PyMC, we can write the model almost exactly as I described it, with an unknown number of birds at each site.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pymc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pm</span>
+
+<span class="n">ys</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">freqs</span><span class="p">)),</span> <span class="n">freqs</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span> <span class="k">as</span> <span class="n">model</span><span class="p">:</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Uniform</span><span class="p">(</span><span class="s1">&#39;r&#39;</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">lam</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Uniform</span><span class="p">(</span><span class="s1">&#39;lam&#39;</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Poisson</span><span class="p">(</span><span class="s1">&#39;n&#39;</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="n">lam</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">ys</span><span class="p">))</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">r</span><span class="p">)</span> <span class="o">**</span> <span class="n">n</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Binomial</span><span class="p">(</span><span class="s1">&#39;y&#39;</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="n">num_visits</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="n">ys</span><span class="p">)</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s1">&#39;total&#39;</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ys</span></code> contains the number of detections at each of the 50 sites, and <code class="docutils literal notranslate"><span class="pre">n</span></code> is the unknown number of birds at each site.
+<code class="docutils literal notranslate"><span class="pre">total</span></code> adds them up, so we get the posterior distribution of the total number of birds at the 50 sites.</p>
+<figure class="align-default" id="abundance-model-graph">
+<a class="reference internal image-reference" href="_images/abundance_model_graph.svg"><img alt="_images/abundance_model_graph.svg" src="_images/abundance_model_graph.svg" style="width: 60%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 4 </span><span class="caption-text">The structure of the model, drawn by <code class="docutils literal notranslate"><span class="pre">pm.model_to_graphviz</span></code>.</span><a class="headerlink" href="#abundance-model-graph" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The model has 50 discrete variables, one for each site.
+PyMC can’t sample discrete variables with NUTS, so it uses a Metropolis sampler for them, which is not very efficient.
+But it works.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">model</span><span class="p">:</span>
+    <span class="n">idata</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="n">tune</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>On my laptop, sampling takes about 6 seconds.
+The posterior mean of <span class="math notranslate nohighlight">\(\lambda\)</span> is 0.59 birds per site, with an 89% credible interval from 0.39 to 0.84.
+The posterior mean of <span class="math notranslate nohighlight">\(r\)</span> is 0.18, with an 89% credible interval from 0.12 to 0.23.
+These results are consistent with the maximum likelihood estimates in the Royle and Nichols paper, <span class="math notranslate nohighlight">\(\hat\lambda = 0.546\)</span> and <span class="math notranslate nohighlight">\(\hat r = 0.179\)</span>.</p>
+<p>Because the model includes the number of birds at each site, we also get their posterior distributions directly.
+For example, here’s the posterior distribution of <span class="math notranslate nohighlight">\(n\)</span> for a site with 4 detections.</p>
+<figure class="align-default" id="abundance-n4">
+<a class="reference internal image-reference" href="_images/abundance_n4.png"><img alt="_images/abundance_n4.png" src="_images/abundance_n4.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 5 </span><span class="caption-text">Posterior distribution of the number of birds at a site with 4 detections.
+The dots are from the PyMC samples; the line is from a grid algorithm in the notebook.</span><a class="headerlink" href="#abundance-n4" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>At a site with 4 detections, there is probably one bird or two, rarely more.</p>
+<p>Catbirds were detected at 19 sites, so under the assumptions of the model, there are at least 19 birds at these sites.
+The posterior mean of the total is 28.5, with an 89% credible interval from 22 to 38.</p>
+</section>
+<section id="more-in-the-notebook">
+<h2>More in the notebook<a class="headerlink" href="#more-in-the-notebook" title="Link to this heading">#</a></h2>
+<p>The <a class="reference external" href="https://allendowney.github.io/ThinkBayes2/abundance.html">complete notebook</a> also shows:</p>
+<ul class="simple">
+<li><p>A grid algorithm that replicates the maximum likelihood estimates in the paper and computes the posterior distribution of the parameters.</p></li>
+<li><p>A marginalized version of the model in PyMC, which sums over the number of birds at each site, so the only parameters left are continuous.
+It yields about 100 times as many effective samples per second as the hierarchical model.</p></li>
+<li><p>A demonstration of the failure mode when the assumptions of the model are wrong.</p></li>
+</ul>
+<p>That last point is important.
+In this model, the only reason some sites are easier to detect than others is that they have more birds.
+If detection varies from site to site for other reasons – like vegetation, noise, or the behavior of the birds – the model will read that variation as abundance.
+In the notebook, I simulate a world where every site has exactly one bird, but the probability of detecting it varies, and the model estimates about 2.5 birds per site.</p>
+<p>You can <a class="reference external" href="https://allendowney.github.io/ThinkBayes2/abundance.html">read the notebook online</a> or <a class="reference external" href="https://colab.research.google.com/github/AllenDowney/ThinkBayes2/blob/master/examples/abundance.ipynb">run it on Colab</a>.</p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="fertility_blog.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">The Low-fertility Club Is Less Exclusive</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="tuesday.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">The Girl Born on Tuesday</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#background">Background</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-model">The model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-visit-more-than-once">Why visit more than once?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-catbird-data">The catbird data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-hierarchical-model-in-pymc">A hierarchical model in PyMC</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#more-in-the-notebook">More in the notebook</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Allen B. Downey
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
