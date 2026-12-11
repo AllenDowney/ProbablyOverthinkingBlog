@@ -24,7 +24,7 @@ Detections alone don't answer that question: a camera that records a species ten
 
 I'm coming back to it now for two reasons.
 First, the samplers in PyMC are better now -- including [nutpie](https://github.com/pymc-devs/nutpie), a fast implementation of the NUTS sampler.
-Second, with AI tools, I was able to develop and test several versions of the model quickly: a grid algorithm, a hierarchical model, and four ways of writing a marginalized model.
+Second, with AI tools, I was able to develop and test several versions of the model quickly: a grid algorithm, a hierarchical model, and a marginalized model.
 
 ## The model
 

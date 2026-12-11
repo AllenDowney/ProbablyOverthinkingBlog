@@ -7,7 +7,7 @@ This site contains articles and analysis from the
 
 **[Fertility and income](fertility_blog.html)** — When countries fall below replacement fertility, how rich are they?
 
-**[How Many Birds Are There?](abundance_blog.html)** — Estimating abundance from repeated detections, with a hierarchical model in PyMC.
+**[Estimating abundance is hard](abundance_blog.html)** — Estimating abundance from repeated detections, with a hierarchical model in PyMC.
 
 **[The Girl Born on Tuesday](tuesday.html)** — A probability puzzle about conditional probability and why the answer is counterintuitive.
 
