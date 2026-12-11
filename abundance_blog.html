@@ -366,27 +366,26 @@ Second, with AI tools, I was able to develop and test several versions of the mo
 </section>
 <section id="the-model">
 <h2>The model<a class="headerlink" href="#the-model" title="Link to this heading">#</a></h2>
-<p>Suppose we visit each of <span class="math notranslate nohighlight">\(R\)</span> sites <span class="math notranslate nohighlight">\(T\)</span> times, and on each visit we record whether we detected the species.
-For each site, the data is <span class="math notranslate nohighlight">\(y\)</span>, the number of visits with a detection.</p>
+<p>Suppose we visit each of <em>R</em> sites <em>T</em> times, and on each visit we record whether we detected the species.
+For each site, the data is <em>y</em>, the number of visits with a detection.</p>
 <p>The model I’ll use is from Royle and Nichols, <a class="reference external" href="https://doi.org/10.1890/0012-9658(2003)084%5B0777:EAFRPA%5D2.0.CO;2">“Estimating abundance from repeated presence–absence data or point counts”</a> (<em>Ecology</em>, 2003).
 It makes three assumptions:</p>
 <ul class="simple">
-<li><p>The number of individuals at each site, <span class="math notranslate nohighlight">\(N\)</span>, follows a Poisson distribution with mean <span class="math notranslate nohighlight">\(\lambda\)</span>, the same for all sites, and the sites are independent.</p></li>
+<li><p>The number of individuals at each site, <em>N</em>, follows a Poisson distribution with mean <em>λ</em>, the same for all sites, and the sites are independent.</p></li>
 <li><p>The number of individuals at each site doesn’t change over the course of the survey.</p></li>
-<li><p>On each visit, each individual is detected with probability <span class="math notranslate nohighlight">\(r\)</span>, independently of the others and of other visits.</p></li>
+<li><p>On each visit, each individual is detected with probability <em>r</em>, independently of the others and of other visits.</p></li>
 </ul>
 <p>We detect the species on a visit if we detect at least one individual, so the probability of a detection is</p>
-<div class="math notranslate nohighlight">
-\[p = 1 - (1 - r)^N\]</div>
+<p class="math" style="text-align: center;"><em>p</em> = 1 − (1 − <em>r</em>)<sup><em>N</em></sup></p>
 <p>The more birds there are, the more likely we are to detect at least one.
-Given <span class="math notranslate nohighlight">\(N\)</span>, the number of detections follows a binomial distribution with parameters <span class="math notranslate nohighlight">\(T\)</span> and <span class="math notranslate nohighlight">\(p\)</span>.</p>
+Given <em>N</em>, the number of detections follows a binomial distribution with parameters <em>T</em> and <em>p</em>.</p>
 <p>As an example, suppose the mean number of birds per site is 0.5, and each bird is detected with probability 0.2 on each visit.
 Here’s the distribution of the number of detections in 11 visits.</p>
 <figure class="align-default" id="abundance-detections">
 <a class="reference internal image-reference" href="_images/abundance_detections.png"><img alt="_images/abundance_detections.png" src="_images/abundance_detections.png" style="width: 80%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 2 </span><span class="caption-text">Distribution of the number of detections in 11 visits, with <span class="math notranslate nohighlight">\(\lambda = 0.5\)</span> and <span class="math notranslate nohighlight">\(r = 0.2\)</span>.</span><a class="headerlink" href="#abundance-detections" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 2 </span><span class="caption-text">Distribution of the number of detections in 11 visits, with <em>λ</em> = 0.5 and <em>r</em> = 0.2.</span><a class="headerlink" href="#abundance-detections" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>More than half of the sites have no detections – some because they have no birds and some because we missed the birds that were there.
@@ -394,22 +393,22 @@ Separating those two kinds of zeros is the central problem.</p>
 </section>
 <section id="why-visit-more-than-once">
 <h2>Why visit more than once?<a class="headerlink" href="#why-visit-more-than-once" title="Link to this heading">#</a></h2>
-<p>With a single visit, the probability of no detection at a site turns out to be <span class="math notranslate nohighlight">\(e^{-\lambda r}\)</span>, so the data depend on <span class="math notranslate nohighlight">\(\lambda\)</span> and <span class="math notranslate nohighlight">\(r\)</span> only through their product.
+<p>With a single visit, the probability of no detection at a site turns out to be <em>e</em><sup>−<em>λ</em><em>r</em></sup>, so the data depend on <em>λ</em> and <em>r</em> only through their product.
 That means we can’t distinguish between a large number of birds that are hard to detect and a small number of birds that are easy to detect.</p>
 <p>But with repeated visits, we can.
 If there are many birds that are hard to detect, we expect more sites with detections on some visits and not others.
 If there are a few birds that are easy to detect, we expect more sites with detections on most visits or none.
-So the shape of the distribution of detections carries information about <span class="math notranslate nohighlight">\(\lambda\)</span> and <span class="math notranslate nohighlight">\(r\)</span> separately.</p>
-<p>To see the difference, I simulated 50 sites with <span class="math notranslate nohighlight">\(\lambda = 0.55\)</span> and <span class="math notranslate nohighlight">\(r = 0.18\)</span>, visited each one once and eleven times, and computed the posterior distribution of the parameters.</p>
+So the shape of the distribution of detections carries information about <em>λ</em> and <em>r</em> separately.</p>
+<p>To see the difference, I simulated 50 sites with <em>λ</em> = 0.55 and <em>r</em> = 0.18, visited each one once and eleven times, and computed the posterior distribution of the parameters.</p>
 <figure class="align-default" id="abundance-ridge">
 <a class="reference internal image-reference" href="_images/abundance_ridge.png"><img alt="_images/abundance_ridge.png" src="_images/abundance_ridge.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3 </span><span class="caption-text">Posterior distributions of <span class="math notranslate nohighlight">\(\lambda\)</span> and <span class="math notranslate nohighlight">\(r\)</span> from simulated data, with one visit (left) and eleven visits (right).
-The dotted line shows where <span class="math notranslate nohighlight">\(\lambda r\)</span> equals its true value.</span><a class="headerlink" href="#abundance-ridge" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3 </span><span class="caption-text">Posterior distributions of <em>λ</em> and <em>r</em> from simulated data, with one visit (left) and eleven visits (right).
+The dotted line shows where <em>λ</em><em>r</em> equals its true value.</span><a class="headerlink" href="#abundance-ridge" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>With one visit, the posterior distribution follows curves where <span class="math notranslate nohighlight">\(\lambda r\)</span> is constant: the data rule out combinations where the product is too big, but along each curve they can’t tell the difference.
+<p>With one visit, the posterior distribution follows curves where <em>λ</em><em>r</em> is constant: the data rule out combinations where the product is too big, but along each curve they can’t tell the difference.
 With eleven visits, the posterior is concentrated near the true values.
 Repeated visits make it possible to estimate abundance.</p>
 </section>
@@ -457,11 +456,11 @@ But it works.</p>
 </pre></div>
 </div>
 <p>On my laptop, sampling takes about 6 seconds.
-The posterior mean of <span class="math notranslate nohighlight">\(\lambda\)</span> is 0.59 birds per site, with an 89% credible interval from 0.39 to 0.84.
-The posterior mean of <span class="math notranslate nohighlight">\(r\)</span> is 0.18, with an 89% credible interval from 0.12 to 0.23.
-These results are consistent with the maximum likelihood estimates in the Royle and Nichols paper, <span class="math notranslate nohighlight">\(\hat\lambda = 0.546\)</span> and <span class="math notranslate nohighlight">\(\hat r = 0.179\)</span>.</p>
+The posterior mean of <em>λ</em> is 0.59 birds per site, with an 89% credible interval from 0.39 to 0.84.
+The posterior mean of <em>r</em> is 0.18, with an 89% credible interval from 0.12 to 0.23.
+These results are consistent with the maximum likelihood estimates in the Royle and Nichols paper, <em>λ̂</em> = 0.546 and <em>r̂</em> = 0.179.</p>
 <p>Because the model includes the number of birds at each site, we also get their posterior distributions directly.
-For example, here’s the posterior distribution of <span class="math notranslate nohighlight">\(n\)</span> for a site with 4 detections.</p>
+For example, here’s the posterior distribution of <em>n</em> for a site with 4 detections.</p>
 <figure class="align-default" id="abundance-n4">
 <a class="reference internal image-reference" href="_images/abundance_n4.png"><img alt="_images/abundance_n4.png" src="_images/abundance_n4.png" style="width: 80%;" />
 </a>
