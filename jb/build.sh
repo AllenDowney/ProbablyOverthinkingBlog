@@ -13,5 +13,8 @@ cp ../notebooks/migration.ipynb .
 
 jupyter-book build .
 
+# Replace MathJax math with plain HTML, so it pastes into WordPress
+python3 ../scripts/plain_math.py _build/html
+
 # Push to GitHub Pages
 ghp-import -n -p -f _build/html
