@@ -1,0 +1,167 @@
+# ProbablyOverthinkingBlog Project Board
+
+Numbered tasks for tracking work. Each task has a permanent number; add new tasks at the end. Update status as work progresses.
+
+**Status values:** `Pending`, `In progress`, `DONE`, `Complete`
+
+---
+
+## Task 1: Import notebooks moved from `~/ProbablyOverthinkingIt/examples`
+
+**Status:** DONE
+
+**Context:** As part of [ProbablyOverthinkingIt Task 1](https://github.com/AllenDowney/ProbablyOverthinkingIt/blob/main/PROJECT_BOARD.md), 14 blog-style notebooks were moved out of the book repo's `examples/` directory into `notebooks/` here.
+
+**Workflow:** The `.ipynb` and `.md` pairs are already in sync. Edit the `.md` file, then convert to `.ipynb`:
+
+```bash
+conda activate ProbablyOverthinkingBlog
+python -m jupytext --to ipynb notebooks/<notebook>.md
+```
+
+Use the `.md` versions for inventory, review, and edits — not `--to md` from ipynb.
+
+**Notebooks moved (14):**
+
+| Notebook | Description |
+|----------|-------------|
+| `anes_2022_pilot` | ANES 2022 pilot survey exploration |
+| `anes_2024_pilot` | ANES 2024 pilot survey exploration |
+| `anes_gap` | Gender gap in political alignment using ANES (follow-on to FT tweet thread) |
+| `anes_therm` | *Critique of Pure Reason*: fact-checking claims about antisemitism with ANES feeling thermometers |
+| `bertrand` | Bertrand's Boxes probability paradox |
+| `climate` | GSS responses on climate change over time |
+| `co-emissions` | Scratch exploration of per-capita CO₂ emissions by country |
+| `gallup0723` | *Backlash of Homophobia?* blog follow-up comparing GSS trends to a Gallup article |
+| `golf_stats` | Gaussian vs lognormal fit to PGA Tour driving distance |
+| `migration` | Population Growth and Migration (Our World in Data) |
+| `old_democrats` | Are younger Democrats more conservative? (GSS replication of a tweet) |
+| `olympics` | *So Many Bronze* (Hank Green Olympic medal puzzle) |
+| `reliten` | Religion and homosexuality in GSS data |
+| `tuesday` | *The Girl Born on Tuesday* probability puzzle |
+
+**Notes:**
+
+- Data and utility downloads from `AllenDowney/ProbablyOverthinkingIt` (`utils.py`, `smooth.py`, etc.) are fine for now.
+- ANES notebooks cannot redistribute data; Colab links warn readers to download data themselves.
+
+**Checklist:**
+
+- [x] Confirm all 14 `.ipynb` files and data dependencies are present under `notebooks/`
+- [x] Jupytext `.md` versions present and in sync with `.ipynb`
+- [x] Fix broken Colab links (`anes_2022_pilot`, `anes_therm`)
+
+**Related:** `notebooks/`, [ProbablyOverthinkingIt PROJECT_BOARD Task 1](https://github.com/AllenDowney/ProbablyOverthinkingIt/blob/main/PROJECT_BOARD.md)
+
+---
+
+## Task 2: Review imported notebooks for Jupyter Book publication
+
+**Status:** In progress
+
+**Context:** The 14 imported notebooks are in `notebooks/` but not yet integrated into the Jupyter Book site (`jb/`). Review each for publication readiness and add to the site in small batches.
+
+**Already published (not part of this move):** `fertility` — `jb/fertility_blog.md` with analysis in `notebooks/fertility.ipynb`.
+
+**Publication model:** Follow the `fertility` pattern where appropriate — a reader-facing article in `jb/` (`.md` with front matter) linked to the full notebook in `notebooks/`. Not every notebook needs a separate article. Add to `jb/_toc.yml` one batch at a time, not all at once. `jb/build.sh` copies notebooks from `notebooks/` into `jb/` before building — no need to copy them manually.
+
+### Articles
+
+| Notebook | Notes |
+|----------|-------|
+| `tuesday` | *The Girl Born on Tuesday*; probability puzzle · *in jb toc* |
+| `bertrand` | Bertrand's Boxes paradox · *in jb toc* |
+| `migration` | Population Growth and Migration (OWID) · *in jb toc* |
+
+### Notebooks
+
+| Notebook | Notes |
+|----------|-------|
+| `olympics` | *So Many Bronze*; Olympic medal simulation |
+| `gallup0723` | *Backlash of Homophobia?*; defer — embedded base64 image bloats the file |
+| `anes_gap` | Gender gap in political alignment (ANES); series incomplete ("next week") |
+| `old_democrats` | GSS replication of a tweet about younger Democrats |
+
+### Draft
+
+| Notebook | Notes |
+|----------|-------|
+| `anes_therm` | *Critique of Pure Reason*; opening essay + incomplete analysis |
+| `climate` | GSS climate responses; thin prose, mostly section headers and code |
+| `reliten` | Religion and homosexuality; title + code pipeline, needs narrative pass |
+| `golf_stats` | PGA driving distance; code exploration, minimal framing |
+| `anes_2022_pilot` | ANES 2022 pilot survey exploration |
+| `anes_2024_pilot` | ANES 2024 pilot survey exploration |
+| `co-emissions` | Per-capita CO₂ emissions; scratch tables, no article text |
+
+
+**Checklist:**
+
+- [x] Classify each notebook: **article**, **notebook**, or **draft**
+- [x] Add first publication batch to `jb/_toc.yml`, `jb/intro.md`, and verify `jb/build.sh`
+- [ ] Create `notebooks/NOTEBOOK_RELATIONSHIPS.md` (blog posts, data deps, book-repo cross-links)
+
+**Related:** Task 1, `notebooks/`, `jb/_toc.yml`, `jb/fertility_blog.md`
+
+---
+
+## Task 3: Essay response to NYT article on positive masculinity
+
+**Status:** Pending
+
+**Context:** Write an essay responding to a New York Times article on positive masculinity. Source material, notes, and the draft live under `articles/positive_masculinity/`.
+
+**Workflow:**
+
+- Collect the NYT article and related reference material in `articles/positive_masculinity/`
+- Draft the response in `articles/positive_masculinity/draft.md`
+- When ready for publication, adapt for Jupyter Book (see Task 2 publication model) or publish elsewhere as appropriate
+
+**Checklist:**
+
+- [x] Create `articles/positive_masculinity/` directory structure
+- [x] Add empty draft file `articles/positive_masculinity/draft.md`
+- [ ] Add NYT article and supporting documents to `articles/positive_masculinity/`
+- [ ] Draft essay in `articles/positive_masculinity/draft.md`
+- [ ] Review and finalize for publication
+
+**Related:** `articles/positive_masculinity/`
+
+---
+
+## Task 4: Remove the local blog archive after it moves to a private repo
+
+**Status:** Done 2026-10-16 (scripts decision open)
+
+**Context:** The archive (`archive/`), inventory (`inventory/`, `classify/`), and Blogger takeout zip are untracked here, in a public repo; the takeout contains private data. Decision 2026-10-16: no public archive — they move to `~/AllenDowneyCom/blog_archive/` (private). Plan in [`~/ProbablyOverthinkingIt/blog_inventory_plan.md`](../ProbablyOverthinkingIt/blog_inventory_plan.md).
+
+**Checklist:**
+- [x] Move verified in `~/AllenDowneyCom/blog_archive/` (copies identical; then updated there: 393 posts). Deleted here by Allen 2026-10-16: `archive/`, `inventory/`, `classify/`, the takeout zip, and `config.yaml` (its application password is revoked)
+- [x] Notice at the top of `README.md` (committed) and `plan.md` (not committed: `plan.md` also has older uncommitted progress notes from January): the archive lives in a private repo; Phase 4 dropped
+- [ ] Decide whether the committed archive scripts stay here or go. The maintained versions are in `~/AllenDowneyCom/blog_archive/scripts/` (fixes: Blogger URLs and drafts, 25 posts per page); the copies here are now stale
+
+**Related:** `~/AllenDowneyCom` Task 13; `PHASE3.5_PLAN.md`
+
+---
+
+## Task 5: Cousins are disappearing (data post)
+
+**Status:** In progress (notebook extended to 2015, waiting for Allen's review, 2026-12-13)
+
+**Context:** Blog idea 025 (`~/AllenDowneyCom/blog_ideas/ideas/025-cousins-disappearing.md`), from a CBC article on the decline of cousins in Canada. First cousins depend on two generations of fertility, so they fall faster than family size. The twist, as in "Preston's Paradox" (2022): people report size-biased sibling counts, so the typical person has more aunts, uncles and cousins than mean family size suggests. Candidate data: GSS `SIBS` and `CHILDS` by birth cohort. Plan: [articles/cousins/plan.md](articles/cousins/plan.md).
+
+**Checklist:**
+
+- [x] Plan: model, candidate data, what the post could show, open questions (2026-12-13)
+- [x] Read the study behind the CBC article (Alburez-Gutierrez, Williams & Caswell, PNAS 2023) and reread the Preston's Paradox post; summaries in the plan. CBC blocks automated fetches, so its numbers come from search snippets (2026-12-13)
+- [x] Check the GSS variables (`SIBS` definition, `CHILDS` by age) and write the estimator choices into the notebook before computing. 2024 release top-codes `SIBS` at 6+, so the extract uses `SIBS_7222` (2026-12-13)
+- [x] Notebook `notebooks/cousins.md`: size-bias gap by cohort, expected cousins by cohort, decomposition, distribution, checks (first pass, 2026-12-13)
+- [x] Read the CBC article, the PNAS paper and Daw et al. from Allen's downloads; summaries corrected in the plan (2026-12-13)
+- [x] Extend to cohorts born after 1995 (Allen, 2026-12-13): 2024 GSS with imputed SIBS; projected fertility for parents born 1975-94 from NSFG via pdt-nsfg; CPS checks via IPUMS (choices 13-20 in the plan)
+- [ ] Allen reviews the notebook
+- [ ] Draft `jb/cousins_blog.md`
+- [ ] Allen reviews
+
+**Related:** `jb/fertility_blog.md`; `~/AllenDowneyCom/blog_ideas/ideas/025-cousins-disappearing.md`
+
+---
