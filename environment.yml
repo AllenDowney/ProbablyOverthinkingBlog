@@ -1,0 +1,27 @@
+name: ProbablyOverthinkingBlog
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  # Web scraping and parsing
+  - beautifulsoup4
+  - lxml
+  # API and HTTP requests (for WordPress and Blogger APIs)
+  - requests
+  - pyyaml
+  # Data analysis notebooks
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - pytables
+  - jupyter
+  - jupytext
+  - nbconvert
+  - pip
+  # Note: Some packages may need to be installed via pip if not available in conda-forge
+  - pip:
+    - html2text
+    - markdown
+    # PublicDataToolkit: loads pdt-* datasets (e.g. pdt-nsfg) by variable name
+    - "publicdatatoolkit[data] @ git+https://github.com/AllenDowney/PublicDataToolkit@v0.6.1"

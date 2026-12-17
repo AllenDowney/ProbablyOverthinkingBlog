@@ -213,3 +213,13 @@ __marimo__/
 
 # Configuration files with sensitive data
 config.yaml
+
+# IPUMS microdata may not be redistributed: keep raw extracts out of git
+data/raw/**/ipums/*
+!data/raw/**/ipums/*_spec.json
+
+# Copies of papers and articles, for local reading only
+articles/*/sources/
+
+# Private notes and correspondence about notebooks, kept out of the public repo
+notebooks/bertrand/
