@@ -1,0 +1,61 @@
+{
+  "description": "June CPS fertility supplement 1976-2024, women: children ever born and ages at first four births (cousins post)",
+  "dataStructure": {
+    "rectangular": {
+      "on": "P"
+    }
+  },
+  "dataFormat": "csv",
+  "caseSelectWho": "individuals",
+  "samples": {
+    "cps2000_06s": {},
+    "cps2002_06s": {},
+    "cps2004_06s": {},
+    "cps2006_06s": {},
+    "cps1998_06s": {},
+    "cps1995_06s": {},
+    "cps2010_06s": {},
+    "cps1992_06s": {},
+    "cps2008_06s": {},
+    "cps1990_06s": {},
+    "cps1994_06s": {},
+    "cps2012_06s": {},
+    "cps1982_06s": {},
+    "cps1983_06s": {},
+    "cps1984_06s": {},
+    "cps1986_06s": {},
+    "cps1987_06s": {},
+    "cps1988_06s": {},
+    "cps1976_06s": {},
+    "cps1977_06s": {},
+    "cps1979_06s": {},
+    "cps1980_06s": {},
+    "cps1981_06s": {},
+    "cps2014_06s": {},
+    "cps2016_06s": {},
+    "cps2018_06s": {},
+    "cps2020_06s": {},
+    "cps2022_06s": {},
+    "cps2024_06s": {}
+  },
+  "variables": {
+    "YEAR": {},
+    "SERIAL": {},
+    "PERNUM": {},
+    "AGE": {},
+    "SEX": {
+      "caseSelections": {
+        "general": [
+          "2"
+        ]
+      }
+    },
+    "FRSUPPWT": {},
+    "FREVER": {},
+    "FRAGE1": {},
+    "FRAGE2": {},
+    "FRAGE3": {},
+    "FRAGE4": {},
+    "FRAGEM": {}
+  }
+}
