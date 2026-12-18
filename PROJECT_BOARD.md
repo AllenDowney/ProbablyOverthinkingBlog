@@ -146,7 +146,7 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 
 ## Task 5: Cousins are disappearing (data post)
 
-**Status:** In progress (notebook extended to 2015, waiting for Allen's review, 2026-12-13)
+**Status:** On hold (2026-12-18). Notebook, scripts and data committed and pushed; next step is Allen's review of the notebook, then the draft.
 
 **Context:** Blog idea 025 (`~/AllenDowneyCom/blog_ideas/ideas/025-cousins-disappearing.md`), from a CBC article on the decline of cousins in Canada. First cousins depend on two generations of fertility, so they fall faster than family size. The twist, as in "Preston's Paradox" (2022): people report size-biased sibling counts, so the typical person has more aunts, uncles and cousins than mean family size suggests. Candidate data: GSS `SIBS` and `CHILDS` by birth cohort. Plan: [articles/cousins/plan.md](articles/cousins/plan.md).
 
