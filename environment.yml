@@ -2,7 +2,8 @@ name: ProbablyOverthinkingBlog
 channels:
   - conda-forge
 dependencies:
-  - python=3.11
+  # PyMC 6 requires Python >=3.12
+  - python=3.12
   # Web scraping and parsing
   - beautifulsoup4
   - lxml
@@ -15,6 +16,11 @@ dependencies:
   - scipy
   - matplotlib
   - pytables
+  # Bayesian (PyMC with the nutpie sampler)
+  - pymc>=6
+  - nutpie
+  - arviz>=1.1
+  - numba
   - jupyter
   - jupytext
   - nbconvert
