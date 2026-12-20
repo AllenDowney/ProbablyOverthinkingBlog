@@ -165,3 +165,22 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 **Related:** `jb/fertility_blog.md`; `~/AllenDowneyCom/blog_ideas/ideas/025-cousins-disappearing.md`
 
 ---
+
+## Task 6: Replicate Betancourt's "Fitting the Cauchy" in PyMC
+
+**Status:** In progress (notebook drafted and revised 2026-12-20; Allen reviewing)
+
+**Context:** Replicate [Fitting The Cauchy Distribution](https://betanalpha.github.io/assets/case_studies/fitting_the_cauchy.html) (Betancourt, 2018) with PyMC and nutpie: the direct Cauchy and three reparameterizations, compared by diagnostics, quantile accuracy, ESS per second and gradient evaluations. Plan: [articles/cauchy/plan.md](articles/cauchy/plan.md).
+
+**Checklist:**
+
+- [x] Plan: what the case study does, PyMC translation, choices to settle, steps (2026-12-20)
+- [x] Upgrade the repo env to Python 3.12 with PyMC, ArviZ and nutpie (2026-12-20)
+- [x] Settle sampler, comparison and timing choices; write them into the notebook (2026-12-20)
+- [x] Notebook `notebooks/sampling_the_cauchy.md`: all sections run; results in the plan (2026-12-20)
+- [x] Prose revised with the blog-writing skill and a reader test; summary written (2026-12-20)
+- [ ] Allen reviews; decide article or notebook
+
+**Related:** `articles/cauchy/plan.md`
+
+---
