@@ -75,6 +75,7 @@ jb/_build/
 jb/tuesday.ipynb
 jb/bertrand.ipynb
 jb/migration.ipynb
+jb/sampling_the_cauchy.ipynb
 
 # PyBuilder
 .pybuilder/

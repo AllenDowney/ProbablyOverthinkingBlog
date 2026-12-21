@@ -15,4 +15,6 @@ This site contains articles and analysis from the
 
 **[Population Growth and Migration](migration.ipynb)** — Would Spain's population be growing or shrinking without international migration?
 
+**[The Cauchy distribution is expensive to sample](cauchy_blog.md)** — A replication of Betancourt's case study with PyMC and nutpie, with the [complete notebook](sampling_the_cauchy.ipynb).
+
 Analysis notebooks live in the [GitHub repository](https://github.com/AllenDowney/ProbablyOverthinkingBlog).

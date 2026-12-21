@@ -10,6 +10,7 @@ set -euo pipefail
 cp ../notebooks/tuesday.ipynb .
 cp ../notebooks/bertrand.ipynb .
 cp ../notebooks/migration.ipynb .
+cp ../notebooks/sampling_the_cauchy.ipynb .
 
 jupyter-book build .
 

@@ -8,3 +8,5 @@ parts:
   - file: tuesday
   - file: bertrand
   - file: migration
+  - file: cauchy_blog
+  - file: sampling_the_cauchy
