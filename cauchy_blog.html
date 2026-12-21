@@ -1,0 +1,618 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>The Cauchy distribution is expensive to sample &#8212; Probably Overthinking Blog</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"tex2jax": {"inlineMath": [["$", "$"], ["\\(", "\\)"]]}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cauchy_blog';</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Sampling from the Cauchy distribution in PyMC" href="sampling_the_cauchy.html" />
+    <link rel="prev" title="Population Growth and Migration" href="migration.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Probably Overthinking Blog</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    Probably Overthinking Blog
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Articles</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="fertility_blog.html">The Low-fertility Club Is Less Exclusive</a></li>
+<li class="toctree-l1"><a class="reference internal" href="abundance_blog.html">Estimating abundance is hard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tuesday.html">The Girl Born on Tuesday</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bertrand.html">Bertrand’s Boxes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">Population Growth and Migration</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">The Cauchy distribution is expensive to sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sampling_the_cauchy.html">Sampling from the Cauchy distribution in PyMC</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/AllenDowney/ProbablyOverthinkingBlog" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Source repository"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/cauchy_blog.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>The Cauchy distribution is expensive to sample</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-the-cauchy-distribution">Why the Cauchy distribution?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-heavy-tails-are-expensive">Why heavy tails are expensive</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#four-ways-to-write-a-cauchy-distribution">Four ways to write a Cauchy distribution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#results">Results</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whats-different">What’s different</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#does-it-matter">Does it matter?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#more-in-the-notebook">More in the notebook</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="the-cauchy-distribution-is-expensive-to-sample">
+<h1>The Cauchy distribution is expensive to sample<a class="headerlink" href="#the-cauchy-distribution-is-expensive-to-sample" title="Link to this heading">#</a></h1>
+<p><em>Summary: Sampling from a Cauchy distribution with MCMC works if you write it directly, but it’s slow. Writing the same distribution a different way makes it about 100 times more efficient. I replicated a 2018 case study by Michael Betancourt with PyMC and nutpie; the main results hold up.</em></p>
+<p>In 2018, Michael Betancourt wrote a case study called <a class="reference external" href="https://betanalpha.github.io/assets/case_studies/fitting_the_cauchy.html">Fitting The Cauchy Distribution</a>, which shows why the Cauchy distribution is hard to sample with Markov chain Monte Carlo (MCMC) and how to make it easier.</p>
+<p>Betancourt used Stan.
+I wanted to know whether his results hold with PyMC and <a class="reference external" href="https://github.com/pymc-devs/nutpie">nutpie</a>, a newer, fast implementation of the algorithm Stan uses, so I replicated the case study in a Jupyter notebook.
+This article summarizes what I found.</p>
+<p>You can <a class="reference external" href="https://allendowney.github.io/ProbablyOverthinkingBlog/sampling_the_cauchy.html">read the notebook online</a> or <a class="reference external" href="https://colab.research.google.com/github/AllenDowney/ProbablyOverthinkingBlog/blob/main/notebooks/sampling_the_cauchy.ipynb">run it on Colab</a>.</p>
+<section id="why-the-cauchy-distribution">
+<h2>Why the Cauchy distribution?<a class="headerlink" href="#why-the-cauchy-distribution" title="Link to this heading">#</a></h2>
+<p>The Cauchy distribution looks a lot like a normal distribution, but its tails are so heavy that its mean and variance are undefined.
+The following figure compares the quantile functions of the standard Cauchy and standard normal distributions.</p>
+<figure class="align-default" id="cauchy-quantiles">
+<a class="reference internal image-reference" href="_images/cauchy_quantiles.png"><img alt="_images/cauchy_quantiles.png" src="_images/cauchy_quantiles.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 6 </span><span class="caption-text">Quantile functions of the standard Cauchy and standard normal distributions.</span><a class="headerlink" href="#cauchy-quantiles" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Near the middle, the two curves are similar, but near the ends the Cauchy curve is much steeper: it climbs far above the normal curve near 1 and drops far below it near 0.
+To contain 95% of the probability, an interval centered on 0 has to be about 6.5 times wider for the Cauchy than for the normal; to contain 99%, it has to be about 25 times wider.</p>
+<p>You might not sample from a Cauchy distribution on purpose, but heavy tails like these show up in real models.
+For example, a Cauchy or half-Cauchy distribution is often used as a prior for a parameter like a scale, and if the data don’t say much about that parameter, the posterior distribution inherits the heavy tails of the prior.</p>
+<p>To study the effect of heavy tails in isolation, the case study uses no data at all: the goal is to sample from a standard Cauchy distribution, where we know the right answer and can check the results.</p>
+</section>
+<section id="why-heavy-tails-are-expensive">
+<h2>Why heavy tails are expensive<a class="headerlink" href="#why-heavy-tails-are-expensive" title="Link to this heading">#</a></h2>
+<p>Stan and PyMC use Hamiltonian Monte Carlo (HMC), which explores a distribution by simulating trajectories, a sequence of small steps that each require computing the gradient of the log density.
+The No-U-Turn Sampler (NUTS), the version of HMC that both use, chooses the length of each trajectory as it goes: it keeps doubling the trajectory until it starts to turn back on itself, up to a maximum number of doublings.</p>
+<p>When a trajectory goes far into the tails of a Cauchy distribution, it has to be very long before it turns back.
+Out in the tails, the density is nearly flat, so there is little to pull the trajectory back toward the middle.
+NUTS can handle that, as long as the maximum number of doublings is high enough, but some iterations take thousands of steps or more.</p>
+</section>
+<section id="four-ways-to-write-a-cauchy-distribution">
+<h2>Four ways to write a Cauchy distribution<a class="headerlink" href="#four-ways-to-write-a-cauchy-distribution" title="Link to this heading">#</a></h2>
+<p>The case study compares four ways to write a model with 50 independent standard Cauchy variables.</p>
+<p>The most straightforward implementation looks like this:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span> <span class="k">as</span> <span class="n">model_nom</span><span class="p">:</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Cauchy</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The other three implementations write the Cauchy variables as a function of other variables that are easier to sample:</p>
+<ol class="arabic simple">
+<li><p>A standard normal variable divided by the square root of a gamma variable with shape and rate 1/2. That’s the construction of Student’s t distribution with one degree of freedom, which is the Cauchy distribution.</p></li>
+<li><p>A standard normal variable multiplied by the square root of an inverse gamma variable. This is equivalent to the first alternative, but Betancourt argues that a multiplication is cheaper to compute than a division.</p></li>
+<li><p>The inverse CDF of the Cauchy distribution, tan (<em>π</em>(<em>u</em> − 1/2)), applied to a uniform variable <em>u</em>.</p></li>
+</ol>
+<p>Here’s the second alternative in PyMC:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span> <span class="k">as</span> <span class="n">model_2</span><span class="p">:</span>
+    <span class="n">x_a</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Normal</span><span class="p">(</span><span class="s2">"x_a"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">x_b</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">InverseGamma</span><span class="p">(</span><span class="s2">"x_b"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">x_a</span> <span class="o">*</span> <span class="n">pm</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">x_b</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>The alternatives have more parameters, or more computation per step, but they are easier to sample.
+PyMC samples positive parameters like <code class="docutils literal notranslate"><span class="pre">x_b</span></code> on a log scale, and uniform parameters like <em>u</em> on a logit scale, and on those scales the distributions of the parameters have light tails, so the trajectories can be short.</p>
+<p>So the question is whether the improved sampling makes up for the additional variables and arithmetic.</p>
+</section>
+<section id="results">
+<h2>Results<a class="headerlink" href="#results" title="Link to this heading">#</a></h2>
+<p>To compare the four implementations, I ran them with nutpie, using 4 chains with 1,000 tuning (warm-up) iterations and 10,000 draws each.
+As in the case study, I allowed up to 20 doublings for the direct implementation, far more than the default, 10.
+For each run, I checked: does it pass the standard diagnostics, does it recover the right distribution, and how much does it cost?</p>
+<p>All four implementations pass the standard diagnostics for HMC: none of the trajectories breaks down numerically, and the chains agree with each other.</p>
+<p>But for the direct implementation, two diagnostics are close to their warning thresholds: one that measures how well the sampler moves between the tails and the middle, and the number of effective samples per iteration.
+So the sampler works, but it’s struggling.</p>
+<p>All four also recover the distribution.
+To check, I estimated the 5th, 50th and 95th percentiles of each of the 50 variables and compared them with the true values.
+Here are the results from the direct implementation and from the second alternative.</p>
+<figure class="align-default" id="cauchy-percentiles-direct">
+<a class="reference internal image-reference" href="_images/cauchy_percentiles_direct.png"><img alt="_images/cauchy_percentiles_direct.png" src="_images/cauchy_percentiles_direct.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 7 </span><span class="caption-text">Estimated percentiles of 50 Cauchy variables, from the direct implementation. The vertical lines show the true values.</span><a class="headerlink" href="#cauchy-percentiles-direct" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="cauchy-percentiles-alt2">
+<a class="reference internal image-reference" href="_images/cauchy_percentiles_alt2.png"><img alt="_images/cauchy_percentiles_alt2.png" src="_images/cauchy_percentiles_alt2.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 8 </span><span class="caption-text">Estimated percentiles of 50 Cauchy variables, from the second alternative.</span><a class="headerlink" href="#cauchy-percentiles-alt2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Both are centered on the true values, but the estimates from the direct implementation are more spread out, and one estimate of the 5th percentile is near −9, compared to the true value, −6.3.</p>
+<p>The big difference is the cost.
+The following figure shows the distribution of the number of steps per iteration for each implementation.
+Each step requires one evaluation of the gradient, so the number of steps is a good measure of the work each iteration does.</p>
+<figure class="align-default" id="cauchy-gradient-bands">
+<a class="reference internal image-reference" href="_images/cauchy_gradient_bands.png"><img alt="_images/cauchy_gradient_bands.png" src="_images/cauchy_gradient_bands.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 9 </span><span class="caption-text">Distribution of gradient evaluations per iteration. The bands show the 10th to 90th percentiles, in steps of 10; the line shows the median.</span><a class="headerlink" href="#cauchy-gradient-bands" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>For the direct implementation, the median is 191 steps per iteration, and the number varies a lot: the longest trajectory took about 119,000 steps, and the 10% of iterations with the most steps account for about half of the total.
+The first two alternatives take 15 steps in nearly every iteration, and the third takes 7.</p>
+<p>As a result, the alternatives are much more efficient.
+To compare them, I divided the effective sample size (ESS), which is the number of independent draws that would be as precise as the MCMC draws, by the time it took to generate the sample.
+The direct implementation yields about 330 effective samples per second; the alternatives yield 27,000 to 35,000 – about 100 times more.</p>
+<p>That factor of 100 is bigger than the difference in the median number of steps, for two reasons.
+First, because of the long trajectories, the direct implementation takes about 400 steps per iteration on average, compared with 15 for the first two alternatives.
+Second, each of its draws is worth less: from the same number of draws, it yields about a quarter as many effective samples.</p>
+</section>
+<section id="whats-different">
+<h2>What’s different<a class="headerlink" href="#whats-different" title="Link to this heading">#</a></h2>
+<p>Most of the results here are consistent with the results of the original case study, with two small differences:</p>
+<ul class="simple">
+<li><p>In the original, the second alternative was almost twice as fast as the first, which supports the argument that multiplication is cheaper than division.
+With nutpie, we don’t see a difference: when I ran each of them several times, the results overlapped.
+So with nutpie, there’s no reason to prefer one over the other.</p></li>
+<li><p>And in the case study, the third alternative took the fewest steps but was less efficient than the second, because the tangent is expensive to compute.
+With nutpie, it also takes the fewest steps, and it’s a little less efficient than the others, but for a different reason: from the same number of draws, it yields fewer effective samples.</p></li>
+</ul>
+</section>
+<section id="does-it-matter">
+<h2>Does it matter?<a class="headerlink" href="#does-it-matter" title="Link to this heading">#</a></h2>
+<p>As Betancourt says in his conclusion, these alternatives might not matter much in practice.
+A Cauchy prior doesn’t always lead to a posterior with heavy tails, because even a little data can rule out the extreme values.
+But when the posterior does have heavy tails, the direct implementation can be slow, and a different way of writing the same model can make it about 100 times faster.</p>
+<p>How would you know?
+If your model has a Cauchy or half-Cauchy prior and the sampler reports that some iterations reached the maximum tree depth, or the number of steps per iteration varies a lot, heavy tails are a likely suspect.
+In that case, writing the prior as in the second alternative is a simple fix.
+The notebook shows how to do it for a half-Cauchy prior.</p>
+</section>
+<section id="more-in-the-notebook">
+<h2>More in the notebook<a class="headerlink" href="#more-in-the-notebook" title="Link to this heading">#</a></h2>
+<p>The <a class="reference external" href="https://allendowney.github.io/ProbablyOverthinkingBlog/sampling_the_cauchy.html">notebook</a> also includes:</p>
+<ul class="simple">
+<li><p>Definitions of the diagnostics, including a diagnostic for heavy tails that Betancourt developed for the case study.</p></li>
+<li><p>Plots of the geometry of each alternative, which show why they are easier to sample.</p></li>
+<li><p>The same comparison for the half-Cauchy distribution.</p></li>
+<li><p>Two small problems in the original code, which don’t change the conclusions of the case study.</p></li>
+</ul>
+<p>You can <a class="reference external" href="https://allendowney.github.io/ProbablyOverthinkingBlog/sampling_the_cauchy.html">read the notebook online</a> or <a class="reference external" href="https://colab.research.google.com/github/AllenDowney/ProbablyOverthinkingBlog/blob/main/notebooks/sampling_the_cauchy.ipynb">run it on Colab</a>.</p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="migration.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Population Growth and Migration</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="sampling_the_cauchy.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Sampling from the Cauchy distribution in PyMC</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-the-cauchy-distribution">Why the Cauchy distribution?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-heavy-tails-are-expensive">Why heavy tails are expensive</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#four-ways-to-write-a-cauchy-distribution">Four ways to write a Cauchy distribution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#results">Results</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whats-different">What’s different</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#does-it-matter">Does it matter?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#more-in-the-notebook">More in the notebook</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Allen B. Downey
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

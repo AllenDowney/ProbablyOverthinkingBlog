@@ -1,0 +1,1660 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Sampling from the Cauchy distribution in PyMC &#8212; Probably Overthinking Blog</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"tex2jax": {"inlineMath": [["$", "$"], ["\\(", "\\)"]]}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'sampling_the_cauchy';</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="The Cauchy distribution is expensive to sample" href="cauchy_blog.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Probably Overthinking Blog</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    Probably Overthinking Blog
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Articles</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="fertility_blog.html">The Low-fertility Club Is Less Exclusive</a></li>
+<li class="toctree-l1"><a class="reference internal" href="abundance_blog.html">Estimating abundance is hard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tuesday.html">The Girl Born on Tuesday</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bertrand.html">Bertrand’s Boxes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">Population Growth and Migration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cauchy_blog.html">The Cauchy distribution is expensive to sample</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Sampling from the Cauchy distribution in PyMC</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/AllenDowney/ProbablyOverthinkingBlog" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Source repository"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/sampling_the_cauchy.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Sampling from the Cauchy distribution in PyMC</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-cauchy-distribution">The Cauchy distribution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-i-compared-and-how">What I compared, and how</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-direct-implementation">The direct implementation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#first-alternative">First alternative</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#second-alternative">Second alternative</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#third-alternative">Third alternative</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#do-the-samples-pass-the-diagnostics">Do the samples pass the diagnostics?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#which-implementation-is-most-efficient">Which implementation is most efficient?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-half-cauchy-distribution">The half-Cauchy distribution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#computing-environment">Computing environment</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="sampling-from-the-cauchy-distribution-in-pymc">
+<h1>Sampling from the Cauchy distribution in PyMC<a class="headerlink" href="#sampling-from-the-cauchy-distribution-in-pymc" title="Link to this heading">#</a></h1>
+<p>The Cauchy distribution has tails so heavy that its mean and variance are undefined, which makes it hard to sample with Markov chain Monte Carlo (MCMC).
+In 2018, Michael Betancourt wrote a case study, <a class="reference external" href="https://betanalpha.github.io/assets/case_studies/fitting_the_cauchy.html">Fitting The Cauchy Distribution</a>, which shows why, using Stan.
+A straightforward implementation works, but only by taking very long trajectories through the tails.
+He then shows three other ways to write the same distribution, which are much easier to sample.</p>
+<p>This notebook replicates the case study with PyMC and the <a class="reference external" href="https://github.com/pymc-devs/nutpie">nutpie</a> sampler, to see whether his results hold up with a different sampler, eight years later.
+It is written for readers who know PyMC and the basics of MCMC; I define the diagnostics as they come up.</p>
+<p>Betancourt’s code is under the BSD 3-clause license and his text is under CC BY-NC 4.0 (<a class="reference external" href="https://github.com/betanalpha/knitr_case_studies/blob/master/fitting_the_cauchy/license.txt">license</a>).
+The code here is a new implementation in Python, except for the function that computes his diagnostic for heavy tails, which is a port of <code class="docutils literal notranslate"><span class="pre">khat</span></code> from his <a class="reference external" href="https://github.com/betanalpha/knitr_case_studies/blob/master/fitting_the_cauchy/stan_utility.R"><code class="docutils literal notranslate"><span class="pre">stan_utility.R</span></code></a>.</p>
+<p><a class="reference external" href="https://colab.research.google.com/github/AllenDowney/ProbablyOverthinkingBlog/blob/main/notebooks/sampling_the_cauchy.ipynb">Click here to run this notebook on Colab</a></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="k">if</span> <span class="s2">"google.colab"</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
+    <span class="o">%</span><span class="k">pip</span> install -q "pymc&gt;=6" "arviz&gt;=1.1" nutpie
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">decorate</span><span class="p">(</span><span class="o">**</span><span class="n">options</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Set labels and other properties of the current axes."""</span>
+    <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">gca</span><span class="p">()</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="o">**</span><span class="n">options</span><span class="p">)</span>
+    <span class="n">handles</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">get_legend_handles_labels</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">handles</span><span class="p">:</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Betancourt's palette, from plot_utility.R</span>
+<span class="n">c_light</span> <span class="o">=</span> <span class="s2">"#DCBCBC"</span>
+<span class="n">c_light_highlight</span> <span class="o">=</span> <span class="s2">"#C79999"</span>
+<span class="n">c_mid</span> <span class="o">=</span> <span class="s2">"#B97C7C"</span>
+<span class="n">c_mid_highlight</span> <span class="o">=</span> <span class="s2">"#A25050"</span>
+<span class="n">c_dark</span> <span class="o">=</span> <span class="s2">"#8F2727"</span>
+<span class="n">c_dark_highlight</span> <span class="o">=</span> <span class="s2">"#7C0000"</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section id="the-cauchy-distribution">
+<h2>The Cauchy distribution<a class="headerlink" href="#the-cauchy-distribution" title="Link to this heading">#</a></h2>
+<p>The Cauchy density with location <em>m</em> and scale <em>s</em> is</p>
+<div class="math notranslate nohighlight">
+\[f(x) = \frac{1}{\pi s} \frac{s^2}{(x - m)^2 + s^2}\]</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">cauchy</span><span class="p">,</span> <span class="n">norm</span>
+
+<span class="n">xs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">501</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">cauchy</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">xs</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="n">c_dark_highlight</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Probability density"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Standard Cauchy"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/1db8f8d9d2275284789859c0b23f8a9d47077213c08d86cab07f4e6dc811c21e.png" src="_images/1db8f8d9d2275284789859c0b23f8a9d47077213c08d86cab07f4e6dc811c21e.png" />
+</div>
+</div>
+<p>It looks a lot like a normal distribution, but its tails are much heavier.
+To see how much heavier, we can compare the quantile functions of the standard Cauchy and the standard normal.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">ps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.001</span><span class="p">,</span> <span class="mf">0.999</span><span class="p">,</span> <span class="mi">999</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ps</span><span class="p">,</span> <span class="n">cauchy</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="n">ps</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="n">c_dark_highlight</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Cauchy"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ps</span><span class="p">,</span> <span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="n">ps</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="n">c_light_highlight</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Normal"</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Probability"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Quantile"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/76e3612843581a3f7d245507bd0da5e472066f7a0c9de437ec8b674b35cf7333.png" src="_images/76e3612843581a3f7d245507bd0da5e472066f7a0c9de437ec8b674b35cf7333.png" />
+</div>
+</div>
+<p>Near the middle, the two curves are similar, but near the ends the Cauchy curve is much steeper: it climbs far above the normal curve near 1 and drops far below it near 0.</p>
+<p>To put numbers on that difference, the following table shows how far from the center we have to go, in each direction, to contain 95% or 99% of the probability.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"Normal"</span><span class="p">:</span> <span class="p">[</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.975</span><span class="p">),</span> <span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.995</span><span class="p">)],</span>
+        <span class="s2">"Cauchy"</span><span class="p">:</span> <span class="p">[</span><span class="n">cauchy</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.975</span><span class="p">),</span> <span class="n">cauchy</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.995</span><span class="p">)],</span>
+    <span class="p">},</span>
+    <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"95%"</span><span class="p">,</span> <span class="s2">"99%"</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="n">table</span><span class="p">[</span><span class="s2">"Ratio"</span><span class="p">]</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="s2">"Cauchy"</span><span class="p">]</span> <span class="o">/</span> <span class="n">table</span><span class="p">[</span><span class="s2">"Normal"</span><span class="p">]</span>
+<span class="n">table</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Normal</th>
+      <th>Cauchy</th>
+      <th>Ratio</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>95%</th>
+      <td>2.0</td>
+      <td>12.7</td>
+      <td>6.5</td>
+    </tr>
+    <tr>
+      <th>99%</th>
+      <td>2.6</td>
+      <td>63.7</td>
+      <td>24.7</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>To contain 95% of the probability, the Cauchy interval has to be about 6.5 times as wide as the normal interval; to contain 99%, about 25 times.</p>
+</section>
+<section id="what-i-compared-and-how">
+<h2>What I compared, and how<a class="headerlink" href="#what-i-compared-and-how" title="Link to this heading">#</a></h2>
+<p>Now we’ll sample from four versions of the same distribution: the direct implementation and three alternatives that write the Cauchy in terms of other distributions.
+For each version, we’ll check:</p>
+<ul class="simple">
+<li><p>Does it pass the standard diagnostics for Hamiltonian Monte Carlo (HMC)?</p></li>
+<li><p>Does it recover the right distribution? To check, I compare estimated percentiles with the true values.</p></li>
+<li><p>How much does it cost? I measure cost two ways: effective samples per second, and gradient evaluations per iteration.</p></li>
+</ul>
+<p>To make the comparison fair, I ran each version with the same sampler and the same settings, following the original case study as closely as PyMC allows.</p>
+<p>The models in the case study don’t involve any data: the goal is to sample from a known distribution, 50 independent standard Cauchy variables, so we can compare the results with the right answer.
+In the alternatives, the sampler draws other parameters, and the Cauchy variables are computed from them.
+Betancourt ran the models with Stan 2.18, through RStan.</p>
+<p>nutpie, like Stan’s sampler, uses the No-U-Turn Sampler (NUTS), a form of HMC that chooses the length of each trajectory as it goes.
+It builds a trajectory by doubling its length until the path starts to turn back on itself.
+The number of doublings is the tree depth, and each doubling roughly doubles the number of leapfrog steps, each of which needs one evaluation of the gradient of the log density.
+To keep the cost of one iteration bounded, the sampler stops doubling at a maximum depth.
+For the same trajectory, nutpie reports a depth one less than Stan does, so with its default maximum depth, 10, a trajectory can take up to 2,047 steps, compared with 1,023 in Stan.</p>
+<p>For each implementation, I used 4 chains, each with 1,000 tuning iterations and 10,000 draws.
+As in the case study, the maximum tree depth is 20 for the direct implementation and the default, 10, for the others.
+As we’ll see, the direct implementation sometimes needs trajectories much longer than the default allows.</p>
+<p>Run times on my laptop in 2026 can’t be compared with Stan’s run times in 2018, so I compare the costs of the implementations with each other, not with the numbers in the case study.</p>
+<p>To measure cost, I use the time each chain spends sampling after tuning, summed over the chains.
+The following function compiles a model, samples it, and returns the results along with the sampling time of each chain.
+nutpie reports the running time of each chain as it goes, so the function records the time when tuning ends and the time at the end; it checks every 10 milliseconds, so the times are accurate to about that much per chain.
+The time it takes to compile the model is not included.
+The function also takes a seed, which I’ll use later to run some of the models again.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">nutpie</span>
+
+<span class="n">SEED</span> <span class="o">=</span> <span class="mi">4938483</span>
+<span class="n">TUNE</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="n">DRAWS</span> <span class="o">=</span> <span class="mi">10000</span>
+<span class="n">CHAINS</span> <span class="o">=</span> <span class="mi">4</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">maxdepth</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">SEED</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sample a PyMC model with nutpie.</span>
+
+<span class="sd">    Returns the inference data and an array of post-warmup sampling times</span>
+<span class="sd">    in seconds, one per chain.</span>
+<span class="sd">    """</span>
+    <span class="n">compiled</span> <span class="o">=</span> <span class="n">nutpie</span><span class="o">.</span><span class="n">compile_pymc_model</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">callback</span><span class="p">(</span><span class="n">progress</span><span class="p">):</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">([(</span><span class="n">p</span><span class="o">.</span><span class="n">tuning</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">finished_draws</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">runtime_ms</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">progress</span><span class="p">])</span>
+
+    <span class="n">idata</span> <span class="o">=</span> <span class="n">nutpie</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span>
+        <span class="n">compiled</span><span class="p">,</span>
+        <span class="n">draws</span><span class="o">=</span><span class="n">DRAWS</span><span class="p">,</span>
+        <span class="n">tune</span><span class="o">=</span><span class="n">TUNE</span><span class="p">,</span>
+        <span class="n">chains</span><span class="o">=</span><span class="n">CHAINS</span><span class="p">,</span>
+        <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
+        <span class="n">maxdepth</span><span class="o">=</span><span class="n">maxdepth</span><span class="p">,</span>
+        <span class="n">progress_bar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">progress_callback</span><span class="o">=</span><span class="n">callback</span><span class="p">,</span>
+        <span class="n">progress_rate</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">times</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">CHAINS</span><span class="p">):</span>
+        <span class="n">tuning</span><span class="p">,</span> <span class="n">finished</span><span class="p">,</span> <span class="n">runtime</span> <span class="o">=</span> <span class="n">log</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">c</span><span class="p">]</span>
+        <span class="k">assert</span> <span class="ow">not</span> <span class="n">tuning</span> <span class="ow">and</span> <span class="n">finished</span> <span class="o">==</span> <span class="n">TUNE</span> <span class="o">+</span> <span class="n">DRAWS</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="n">c</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">log</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">entry</span><span class="p">[</span><span class="n">c</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">times</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">runtime</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1000</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">idata</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">times</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>To check each run, I use the standard diagnostics for HMC:</p>
+<ul class="simple">
+<li><p>Divergences, which are trajectories where the numerical integration breaks down, usually in regions of high curvature.</p></li>
+<li><p>Saturated trees, which are iterations that reach the maximum tree depth, so the sampler stops before the trajectory would have ended.</p></li>
+<li><p>E-BFMI (energy Bayesian fraction of missing information). In HMC, each iteration draws a new momentum, which sets the total energy, potential plus kinetic, of the next trajectory. E-BFMI measures how well those draws move the sampler between energy levels; a value below 0.2 in any chain suggests the sampler can’t explore the tails efficiently.</p></li>
+<li><p>Effective sample size (ESS) per iteration below 0.001. ESS is the number of independent draws that would estimate the mean of a quantity as precisely as the MCMC draws do; a ratio this low suggests that the ESS estimate itself is not reliable.</p></li>
+<li><p>Split R-hat above 1.1, which suggests the chains have not mixed. It compares the variance within chains with the variance between them, after splitting each chain in half.</p></li>
+</ul>
+<p>ESS and R-hat assume that the distribution has a finite mean and variance, which the Cauchy does not.
+So Betancourt added a diagnostic of his own for heavy tails, the tail <em>k̂</em>.
+It splits the draws of a parameter at the median and fits a generalized Pareto distribution to the distances from the median on each side, using the estimator of Zhang and Stephens (2009).
+The shape parameter of that distribution, <em>k̂</em>, measures how heavy the tail is: a value above 0.5 suggests that the distribution has no finite variance.
+The following functions are a port of his <code class="docutils literal notranslate"><span class="pre">khat</span></code> and <code class="docutils literal notranslate"><span class="pre">tail_khats</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">khat</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Shape of a generalized Pareto distribution fit to positive values x."""</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"x must be positive!"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+
+    <span class="n">q</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="mf">0.25</span> <span class="o">*</span> <span class="n">N</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>  <span class="c1"># R indexes from 1</span>
+    <span class="n">M</span> <span class="o">=</span> <span class="mi">20</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">N</span><span class="p">)))</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">M</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">b_hat_vec</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">x</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">M</span> <span class="o">/</span> <span class="p">(</span><span class="n">m</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">q</span><span class="p">)</span>
+    <span class="n">k_hat_vec</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">b_hat_vec</span><span class="p">,</span> <span class="n">x</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">log_w_vec</span> <span class="o">=</span> <span class="n">N</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">b_hat_vec</span> <span class="o">/</span> <span class="n">k_hat_vec</span><span class="p">)</span> <span class="o">+</span> <span class="n">k_hat_vec</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_w_vec</span> <span class="o">-</span> <span class="n">log_w_vec</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+    <span class="n">b_hat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">b_hat_vec</span> <span class="o">*</span> <span class="n">w</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="o">-</span><span class="n">b_hat</span> <span class="o">*</span> <span class="n">x</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">tail_khats</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Left and right tail khat of draws x."""</span>
+    <span class="n">center</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">center</span> <span class="o">==</span> <span class="n">x</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="ow">or</span> <span class="n">center</span> <span class="o">==</span> <span class="n">x</span><span class="o">.</span><span class="n">max</span><span class="p">():</span>
+        <span class="k">return</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">x</span> <span class="o">&lt;=</span> <span class="n">center</span><span class="p">]</span> <span class="o">-</span> <span class="n">center</span><span class="p">)</span>
+    <span class="n">right</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">x</span> <span class="o">&gt;</span> <span class="n">center</span><span class="p">]</span> <span class="o">-</span> <span class="n">center</span>
+    <span class="k">return</span> <span class="n">khat</span><span class="p">(</span><span class="n">left</span><span class="p">),</span> <span class="n">khat</span><span class="p">(</span><span class="n">right</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>To check the port, I computed the left and right tail <em>k̂</em> for 40,000 independent draws from a standard Cauchy and from a standard normal.</p>
+<p>The tail of a Cauchy has shape 1, but this estimator fits a generalized Pareto distribution to the whole half-sample, including the values near the median, where the distribution doesn’t look like a Pareto tail.
+So the estimate comes out lower than 1: near 0.75 for the Cauchy draws, which is in the range from 0.65 to 0.85 that Betancourt reports for his run of the direct implementation.
+For the normal draws it gives negative values, well below the threshold of 0.5.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">tail_khats</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_cauchy</span><span class="p">(</span><span class="mi">40000</span><span class="p">)),</span> <span class="n">tail_khats</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">40000</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>((np.float64(0.7443155786153426), np.float64(0.733290730334773)),
+ (np.float64(-0.21352564835135254), np.float64(-0.25914351354192383)))
+</pre></div>
+</div>
+</div>
+</div>
+<p>To match the versions of ESS and R-hat that Stan 2.18 computed, I use the ones without rank normalization, which ArviZ provides as <code class="docutils literal notranslate"><span class="pre">method=&quot;mean&quot;</span></code> for ESS and <code class="docutils literal notranslate"><span class="pre">method=&quot;split&quot;</span></code> for R-hat.
+For comparison, the diagnostics tables below also include the rank-normalized R-hat that ArviZ and Stan use now, in the column <code class="docutils literal notranslate"><span class="pre">max_rhat_rank_check</span></code>.</p>
+<p>The following function computes these diagnostics for one run and returns them as one row of a table.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">arviz</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">az</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">flatten</span><span class="p">(</span><span class="n">idata</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Draws of a variable as an array with shape (chains * draws, ...)."""</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">idata</span><span class="o">.</span><span class="n">posterior</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+    <span class="k">return</span> <span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">*</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">:])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">diagnose</span><span class="p">(</span><span class="n">idata</span><span class="p">,</span> <span class="n">maxdepth</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"x"</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Summarize the diagnostics of a run in a dictionary."""</span>
+    <span class="n">stats</span> <span class="o">=</span> <span class="n">idata</span><span class="o">.</span><span class="n">sample_stats</span>
+    <span class="n">posterior</span> <span class="o">=</span> <span class="n">idata</span><span class="o">.</span><span class="n">posterior</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">()</span>
+
+    <span class="n">rhat_split</span> <span class="o">=</span> <span class="n">az</span><span class="o">.</span><span class="n">rhat</span><span class="p">(</span><span class="n">posterior</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"split"</span><span class="p">)</span>
+    <span class="n">rhat_rank</span> <span class="o">=</span> <span class="n">az</span><span class="o">.</span><span class="n">rhat</span><span class="p">(</span><span class="n">posterior</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"rank"</span><span class="p">)</span>
+    <span class="n">ess_rel</span> <span class="o">=</span> <span class="n">az</span><span class="o">.</span><span class="n">ess</span><span class="p">(</span><span class="n">posterior</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">,</span> <span class="n">relative</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">worst</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">func</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">func</span><span class="p">([</span><span class="n">func</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">data_vars</span><span class="p">]))</span>
+
+    <span class="n">x</span> <span class="o">=</span> <span class="n">flatten</span><span class="p">(</span><span class="n">idata</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+    <span class="n">khats</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">tail_khats</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])])</span>
+
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span>
+        <span class="n">divergences</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">stats</span><span class="p">[</span><span class="s2">"diverging"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+        <span class="n">saturated</span><span class="o">=</span><span class="nb">int</span><span class="p">((</span><span class="n">stats</span><span class="p">[</span><span class="s2">"depth"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">maxdepth</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+        <span class="n">min_ebfmi</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">az</span><span class="o">.</span><span class="n">bfmi</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">())[</span><span class="s2">"energy"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span>
+        <span class="n">min_ess_per_iter</span><span class="o">=</span><span class="n">worst</span><span class="p">(</span><span class="n">ess_rel</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">),</span>
+        <span class="n">max_rhat_split</span><span class="o">=</span><span class="n">worst</span><span class="p">(</span><span class="n">rhat_split</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">),</span>
+        <span class="n">max_rhat_rank_check</span><span class="o">=</span><span class="n">worst</span><span class="p">(</span><span class="n">rhat_rank</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">),</span>
+        <span class="n">min_khat</span><span class="o">=</span><span class="n">khats</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
+        <span class="n">max_khat</span><span class="o">=</span><span class="n">khats</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>For each run, <code class="docutils literal notranslate"><span class="pre">min_ebfmi</span></code> is the smallest E-BFMI among the chains, <code class="docutils literal notranslate"><span class="pre">min_ess_per_iter</span></code> and <code class="docutils literal notranslate"><span class="pre">max_rhat_split</span></code> are the worst values over all variables, and <code class="docutils literal notranslate"><span class="pre">min_khat</span></code> and <code class="docutils literal notranslate"><span class="pre">max_khat</span></code> are the smallest and largest tail <em>k̂</em> over the 50 variables, taking the larger of the two tails for each one.</p>
+<p>Good diagnostics alone don’t show that the draws have the right distribution, so I also check whether each run recovers the 5th, 50th and 95th percentiles of each of the 50 variables.
+The following function plots a histogram of the estimated percentiles, with vertical lines at the true values.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">plot_estimated_quantiles</span><span class="p">(</span><span class="n">idata</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"x"</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">flatten</span><span class="p">(</span><span class="n">idata</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+    <span class="n">probs</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">]</span>
+    <span class="n">estimates</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">probs</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">bins</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">101</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">estimates</span><span class="p">:</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="n">bins</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">c_dark</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="n">c_dark_highlight</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">probs</span><span class="p">:</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">cauchy</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">c_light</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">backgroundcolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span>
+
+    <span class="n">plt</span><span class="o">.</span><span class="n">yticks</span><span class="p">([])</span>
+    <span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">33</span><span class="p">],</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="the-direct-implementation">
+<h2>The direct implementation<a class="headerlink" href="#the-direct-implementation" title="Link to this heading">#</a></h2>
+<p>Betancourt calls the direct implementation the nominal one: it defines 50 independent standard Cauchy variables, <em>x</em><sub>1</sub> through <em>x</em><sub>50</sub>.
+To measure efficiency, we would usually use ESS, but ESS describes how precisely the draws estimate a mean, and the Cauchy variables have no mean to estimate.
+So, following Betancourt, the model also computes an indicator <code class="docutils literal notranslate"><span class="pre">I</span></code>, which is 1 when |<em>x</em><sub>1</sub>| &lt; 1 and 0 otherwise.
+Its mean is the probability that |<em>x</em><sub>1</sub>| &lt; 1, which is 1/2, and its variance is finite, so its ESS is well defined.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pymc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pm</span>
+
+<span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span> <span class="k">as</span> <span class="n">model_nom</span><span class="p">:</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Cauchy</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s2">"I"</span><span class="p">,</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1.0</span><span class="p">)</span>
+
+<span class="n">idata_nom</span><span class="p">,</span> <span class="n">times_nom</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">model_nom</span><span class="p">,</span> <span class="n">maxdepth</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here are the diagnostics.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">results</span><span class="p">[</span><span class="s2">"Nom"</span><span class="p">]</span> <span class="o">=</span> <span class="n">diagnose</span><span class="p">(</span><span class="n">idata_nom</span><span class="p">,</span> <span class="n">maxdepth</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s2">"Nom"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>divergences            0.000000
+saturated              0.000000
+min_ebfmi              0.248599
+min_ess_per_iter       0.001676
+max_rhat_split         1.066601
+max_rhat_rank_check    1.009225
+min_khat               0.625186
+max_khat               1.439011
+dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<p>There are no divergences, and with a maximum depth of 20, no iteration reaches the limit.
+Split R-hat is 1.07, below the threshold of 1.1.
+But two diagnostics are close to their thresholds: the smallest E-BFMI is 0.25, compared to the threshold of 0.2, and the smallest ESS per iteration is 0.0017, compared to 0.001.
+The tail <em>k̂</em> values are between 0.63 and 1.44, all above 0.5, as we expect for a distribution with no finite variance.
+In the case study, Stan’s run also passed every check except tail <em>k̂</em>, which was between 0.65 and 0.85.</p>
+<p>Betancourt reports the same tail <em>k̂</em> values, to 15 digits, for every model in the case study.
+That’s because of a bug in <code class="docutils literal notranslate"><span class="pre">check_tail_khat</span></code> in <code class="docutils literal notranslate"><span class="pre">stan_utility.R</span></code>, which computes the diagnostic for the variable <code class="docutils literal notranslate"><span class="pre">fit_nom</span></code>, which holds the results for the direct implementation, rather than for its argument.
+So the case study’s tail <em>k̂</em> values are correct for the direct implementation, but it doesn’t report them for the alternatives.</p>
+<p>Here are the estimated percentiles.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plot_estimated_quantiles</span><span class="p">(</span><span class="n">idata_nom</span><span class="p">,</span> <span class="s2">"Nominal"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/b182a9781cdd1d2aa8aaec218fb24b2f5cc452945445ba2e94cab27f82dae546.png" src="_images/b182a9781cdd1d2aa8aaec218fb24b2f5cc452945445ba2e94cab27f82dae546.png" />
+</div>
+</div>
+<p>The estimates are centered on the true values, so the direct implementation recovers the distribution, as it did in the case study.
+But the estimates of the 5th and 95th percentiles are spread out, and one estimate of the 5th percentile is near −9, compared to the true value, −6.3.</p>
+<p>Next we’ll look at three other ways to write the same distribution.</p>
+</section>
+<section id="first-alternative">
+<h2>First alternative<a class="headerlink" href="#first-alternative" title="Link to this heading">#</a></h2>
+<p>A Cauchy variable can be written as a normal variable divided by the square root of an independent gamma variable, which is a scale mixture of normal distributions:</p>
+<div class="math notranslate nohighlight">
+\[x = m + \frac{x_a}{\sqrt{x_b}}, \quad x_a \sim \text{Normal}(0, 1), \quad x_b \sim \text{Gamma}\left(\tfrac{1}{2}, \tfrac{s^2}{2}\right)\]</div>
+<p>where the second parameter of the gamma distribution is a rate.
+This version has twice as many parameters, but they are easier to sample.
+Like Stan, PyMC samples a positive variable like <em>x</em><sub><em>b</em></sub> on the log scale, so the sampler works with <em>x</em><sub><em>a</em></sub> and log <em>x</em><sub><em>b</em></sub>, and their joint density is much more concentrated than the Cauchy, as the following contour plot shows.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">gamma</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_contours</span><span class="p">(</span><span class="n">xa</span><span class="p">,</span> <span class="n">log_xb</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">title</span><span class="p">):</span>
+    <span class="n">XA</span><span class="p">,</span> <span class="n">LB</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">xa</span><span class="p">,</span> <span class="n">log_xb</span><span class="p">)</span>
+    <span class="n">Z</span> <span class="o">=</span> <span class="n">density</span><span class="p">(</span><span class="n">XA</span><span class="p">,</span> <span class="n">LB</span><span class="p">)</span>
+    <span class="n">levels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">1.0001</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)</span> <span class="o">*</span> <span class="n">Z</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">contour</span><span class="p">(</span><span class="n">XA</span><span class="p">,</span> <span class="n">LB</span><span class="p">,</span> <span class="n">Z</span><span class="p">,</span> <span class="n">levels</span><span class="o">=</span><span class="n">levels</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="n">c_dark_highlight</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mf">1.5</span><span class="p">)</span>
+    <span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"$x_a$"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"$</span><span class="se">\\</span><span class="s2">log(x_b)$"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">density_alt_1</span><span class="p">(</span><span class="n">xa</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+    <span class="c1"># density of (x_a, log x_b) when x_b ~ Gamma(shape=1/2, rate=1/2)</span>
+    <span class="n">xb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">norm</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">xa</span><span class="p">)</span> <span class="o">*</span> <span class="n">gamma</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">xb</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">xb</span>
+
+
+<span class="n">plot_contours</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mf">3.01</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.01</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">),</span> <span class="n">density_alt_1</span><span class="p">,</span> <span class="s2">"First alternative"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/6e30322b7b245b0ac667e9282db748339e9528f05183e62e7fdb6c4ca2dc142b.png" src="_images/6e30322b7b245b0ac667e9282db748339e9528f05183e62e7fdb6c4ca2dc142b.png" />
+</div>
+</div>
+<p>This plot differs slightly from the one in the case study.
+The code for that plot calls <code class="docutils literal notranslate"><span class="pre">dgamma(exp(y),</span> <span class="pre">0.5,</span> <span class="pre">1</span> <span class="pre">/</span> <span class="pre">0.5)</span></code>, and in R the third argument of <code class="docutils literal notranslate"><span class="pre">dgamma</span></code> is the rate, so it shows a gamma distribution with rate 2, not the rate 1/2 in the model.
+This plot uses the model’s rate, which moves the contours up by log 4 ≈ 1.4 without changing their shape.</p>
+<p>Here’s the model in PyMC, the sample, and the diagnostics.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span> <span class="k">as</span> <span class="n">model_1</span><span class="p">:</span>
+    <span class="n">x_a</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Normal</span><span class="p">(</span><span class="s2">"x_a"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">x_b</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Gamma</span><span class="p">(</span><span class="s2">"x_b"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">x_a</span> <span class="o">/</span> <span class="n">pm</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">x_b</span><span class="p">))</span>
+    <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s2">"I"</span><span class="p">,</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1.0</span><span class="p">)</span>
+
+<span class="n">idata_1</span><span class="p">,</span> <span class="n">times_1</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">model_1</span><span class="p">)</span>
+<span class="n">results</span><span class="p">[</span><span class="s2">"Alt 1"</span><span class="p">]</span> <span class="o">=</span> <span class="n">diagnose</span><span class="p">(</span><span class="n">idata_1</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s2">"Alt 1"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>divergences            0.000000
+saturated              0.000000
+min_ebfmi              0.912590
+min_ess_per_iter       0.504388
+max_rhat_split         1.000392
+max_rhat_rank_check    1.000492
+min_khat               0.705110
+max_khat               0.786802
+dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<p>There are no divergences or saturated trees, E-BFMI and ESS per iteration are far from their thresholds, and split R-hat is 1.00.
+Tail <em>k̂</em> for the 50 components is between about 0.7 and 0.8, which is close to what the check of the port found for independent draws from a Cauchy.
+In the case study, too, this implementation passed the other diagnostics.</p>
+<p>And here are the estimated percentiles.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plot_estimated_quantiles</span><span class="p">(</span><span class="n">idata_1</span><span class="p">,</span> <span class="s2">"First alternative"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/3eb931581d4f85627acde2e26cd8823904fbe1fe74bbbb1dc9b680d24ca842d1.png" src="_images/3eb931581d4f85627acde2e26cd8823904fbe1fe74bbbb1dc9b680d24ca842d1.png" />
+</div>
+</div>
+<p>The estimates are close to the true values, and less spread out than with the direct implementation.</p>
+</section>
+<section id="second-alternative">
+<h2>Second alternative<a class="headerlink" href="#second-alternative" title="Link to this heading">#</a></h2>
+<p>The second alternative multiplies by the square root of an inverse gamma variable, instead of dividing by the square root of a gamma variable:</p>
+<div class="math notranslate nohighlight">
+\[x = m + x_a \sqrt{x_b}, \quad x_a \sim \text{Normal}(0, 1), \quad x_b \sim \text{Inv-Gamma}\left(\tfrac{1}{2}, \tfrac{s^2}{2}\right)\]</div>
+<p>Betancourt’s argument for this version is that a multiplication and its derivatives are cheaper to compute than a division.
+For the inverse gamma distribution, the second parameter is a scale.
+The joint density of <em>x</em><sub><em>a</em></sub> and log <em>x</em><sub><em>b</em></sub> is the mirror image of the first alternative, so the geometry is just as good.
+The contour plot in the case study has the same problem as the first one: it shows a scale of 2, not the scale of 1/2 in the model.
+This plot uses the model’s scale, so the contours are shifted down by log 4 compared to the case study.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">density_alt_2</span><span class="p">(</span><span class="n">xa</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+    <span class="c1"># density of (x_a, log x_b) when 1 / x_b ~ Gamma(shape=1/2, rate=1/2)</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">y</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">norm</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">xa</span><span class="p">)</span> <span class="o">*</span> <span class="n">gamma</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">u</span>
+
+
+<span class="n">plot_contours</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mf">3.01</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mf">9.01</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">),</span> <span class="n">density_alt_2</span><span class="p">,</span> <span class="s2">"Second alternative"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/9c073332c7af75222a2182359b57f527bd53f68d79486f3bfaaeb25b5123292c.png" src="_images/9c073332c7af75222a2182359b57f527bd53f68d79486f3bfaaeb25b5123292c.png" />
+</div>
+</div>
+<p>Here’s the model, the sample, and the diagnostics.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span> <span class="k">as</span> <span class="n">model_2</span><span class="p">:</span>
+    <span class="n">x_a</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Normal</span><span class="p">(</span><span class="s2">"x_a"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">x_b</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">InverseGamma</span><span class="p">(</span><span class="s2">"x_b"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">x_a</span> <span class="o">*</span> <span class="n">pm</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">x_b</span><span class="p">))</span>
+    <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s2">"I"</span><span class="p">,</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1.0</span><span class="p">)</span>
+
+<span class="n">idata_2</span><span class="p">,</span> <span class="n">times_2</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">model_2</span><span class="p">)</span>
+<span class="n">results</span><span class="p">[</span><span class="s2">"Alt 2"</span><span class="p">]</span> <span class="o">=</span> <span class="n">diagnose</span><span class="p">(</span><span class="n">idata_2</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s2">"Alt 2"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>divergences            0.000000
+saturated              0.000000
+min_ebfmi              0.912080
+min_ess_per_iter       0.400372
+max_rhat_split         1.000179
+max_rhat_rank_check    1.000485
+min_khat               0.693628
+max_khat               0.792671
+dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<p>Again, every diagnostic passes except tail <em>k̂</em>, which is between about 0.7 and 0.8.
+And the estimated percentiles are close to the true values.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plot_estimated_quantiles</span><span class="p">(</span><span class="n">idata_2</span><span class="p">,</span> <span class="s2">"Second alternative"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/485bd6ffadb0f1cfdabb369b784ff0ecb50054919ea4d861fbb09f95b38004ae.png" src="_images/485bd6ffadb0f1cfdabb369b784ff0ecb50054919ea4d861fbb09f95b38004ae.png" />
+</div>
+</div>
+</section>
+<section id="third-alternative">
+<h2>Third alternative<a class="headerlink" href="#third-alternative" title="Link to this heading">#</a></h2>
+<p>The third alternative uses the inverse CDF: if <em>x̃</em> is uniform on (0, 1), then</p>
+<div class="math notranslate nohighlight">
+\[x = m + s \tan\left(\pi \left(\tilde{x} - \tfrac{1}{2}\right)\right)\]</div>
+<p>is Cauchy.
+Like Stan, PyMC samples a uniform variable on the logit scale, where it has a logistic distribution.
+As the following plot shows, the logistic density has light tails, which are easy to sample.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">ys</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">501</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ys</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">ys</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">ys</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">c_dark_highlight</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"logit($</span><span class="se">\\</span><span class="s2">tilde</span><span class="si">{x}</span><span class="s2">$)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Probability density"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Third alternative"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/607c6c798142c61b8987f31cc19b60d918b7617f2e3df135c0c45821c877f310.png" src="_images/607c6c798142c61b8987f31cc19b60d918b7617f2e3df135c0c45821c877f310.png" />
+</div>
+</div>
+<p>Here’s the model, the sample, and the diagnostics.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span> <span class="k">as</span> <span class="n">model_3</span><span class="p">:</span>
+    <span class="n">x_tilde</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Uniform</span><span class="p">(</span><span class="s2">"x_tilde"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">pm</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">tan</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">x_tilde</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)))</span>
+    <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s2">"I"</span><span class="p">,</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1.0</span><span class="p">)</span>
+
+<span class="n">idata_3</span><span class="p">,</span> <span class="n">times_3</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">model_3</span><span class="p">)</span>
+<span class="n">results</span><span class="p">[</span><span class="s2">"Alt 3"</span><span class="p">]</span> <span class="o">=</span> <span class="n">diagnose</span><span class="p">(</span><span class="n">idata_3</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s2">"Alt 3"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>divergences            0.000000
+saturated              0.000000
+min_ebfmi              0.861381
+min_ess_per_iter       0.344964
+max_rhat_split         1.000199
+max_rhat_rank_check    1.000499
+min_khat               0.711948
+max_khat               0.766450
+dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<p>As with the other alternatives, every diagnostic passes except tail <em>k̂</em>, which is between 0.71 and 0.77, and the estimated percentiles are close to the true values.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plot_estimated_quantiles</span><span class="p">(</span><span class="n">idata_3</span><span class="p">,</span> <span class="s2">"Third alternative"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/1bc58f6eddb3ccc51bbec8ec1bab9297103c8dbe65f0786b6d6f3dc9ba39df62.png" src="_images/1bc58f6eddb3ccc51bbec8ec1bab9297103c8dbe65f0786b6d6f3dc9ba39df62.png" />
+</div>
+</div>
+</section>
+<section id="do-the-samples-pass-the-diagnostics">
+<h2>Do the samples pass the diagnostics?<a class="headerlink" href="#do-the-samples-pass-the-diagnostics" title="Link to this heading">#</a></h2>
+<p>Here are the diagnostics of the four runs together.
+In this table and the ones that follow, “Nom” is the direct implementation and “Alt 1” to “Alt 3” are the alternatives.
+To pass, a run should have no divergences or saturated trees, E-BFMI of at least 0.2, ESS per iteration of at least 0.001, split R-hat of at most 1.1, and tail <em>k̂</em> of at most 0.5.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">diagnostics</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<span class="n">diagnostics</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>divergences</th>
+      <th>saturated</th>
+      <th>min_ebfmi</th>
+      <th>min_ess_per_iter</th>
+      <th>max_rhat_split</th>
+      <th>max_rhat_rank_check</th>
+      <th>min_khat</th>
+      <th>max_khat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Nom</th>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.249</td>
+      <td>0.002</td>
+      <td>1.067</td>
+      <td>1.009</td>
+      <td>0.625</td>
+      <td>1.439</td>
+    </tr>
+    <tr>
+      <th>Alt 1</th>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.913</td>
+      <td>0.504</td>
+      <td>1.000</td>
+      <td>1.000</td>
+      <td>0.705</td>
+      <td>0.787</td>
+    </tr>
+    <tr>
+      <th>Alt 2</th>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.912</td>
+      <td>0.400</td>
+      <td>1.000</td>
+      <td>1.000</td>
+      <td>0.694</td>
+      <td>0.793</td>
+    </tr>
+    <tr>
+      <th>Alt 3</th>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.861</td>
+      <td>0.345</td>
+      <td>1.000</td>
+      <td>1.000</td>
+      <td>0.712</td>
+      <td>0.766</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>All four fail only the tail <em>k̂</em> check, which they should, because the Cauchy has no finite variance.
+The direct implementation is close to the thresholds for E-BFMI and ESS per iteration, and its tail <em>k̂</em> values are more spread out than those of the alternatives.</p>
+</section>
+<section id="which-implementation-is-most-efficient">
+<h2>Which implementation is most efficient?<a class="headerlink" href="#which-implementation-is-most-efficient" title="Link to this heading">#</a></h2>
+<p>To compare efficiency, I divide the ESS of the indicator <code class="docutils literal notranslate"><span class="pre">I</span></code> by the sampling time, which is the time after tuning, summed over the chains.
+The following table shows these numbers for the four implementations.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">idatas</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Nom"</span><span class="p">:</span> <span class="n">idata_nom</span><span class="p">,</span> <span class="s2">"Alt 1"</span><span class="p">:</span> <span class="n">idata_1</span><span class="p">,</span> <span class="s2">"Alt 2"</span><span class="p">:</span> <span class="n">idata_2</span><span class="p">,</span> <span class="s2">"Alt 3"</span><span class="p">:</span> <span class="n">idata_3</span><span class="p">}</span>
+<span class="n">times</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Nom"</span><span class="p">:</span> <span class="n">times_nom</span><span class="p">,</span> <span class="s2">"Alt 1"</span><span class="p">:</span> <span class="n">times_1</span><span class="p">,</span> <span class="s2">"Alt 2"</span><span class="p">:</span> <span class="n">times_2</span><span class="p">,</span> <span class="s2">"Alt 3"</span><span class="p">:</span> <span class="n">times_3</span><span class="p">}</span>
+
+<span class="n">perf</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"ess_I"</span><span class="p">:</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">az</span><span class="o">.</span><span class="n">ess</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">posterior</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">(),</span> <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"I"</span><span class="p">],</span> <span class="n">method</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">)[</span><span class="s2">"I"</span><span class="p">])</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">idatas</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+        <span class="s2">"time_s"</span><span class="p">:</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">times</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+<span class="n">perf</span><span class="p">[</span><span class="s2">"ess_per_s"</span><span class="p">]</span> <span class="o">=</span> <span class="n">perf</span><span class="p">[</span><span class="s2">"ess_I"</span><span class="p">]</span> <span class="o">/</span> <span class="n">perf</span><span class="p">[</span><span class="s2">"time_s"</span><span class="p">]</span>
+<span class="n">perf</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ess_I</th>
+      <th>time_s</th>
+      <th>ess_per_s</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Nom</th>
+      <td>6552.97</td>
+      <td>19.90</td>
+      <td>329.25</td>
+    </tr>
+    <tr>
+      <th>Alt 1</th>
+      <td>25922.34</td>
+      <td>0.75</td>
+      <td>34379.76</td>
+    </tr>
+    <tr>
+      <th>Alt 2</th>
+      <td>25272.72</td>
+      <td>0.81</td>
+      <td>31200.89</td>
+    </tr>
+    <tr>
+      <th>Alt 3</th>
+      <td>18237.90</td>
+      <td>0.65</td>
+      <td>28144.91</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The alternatives yield roughly 100 times as many effective samples per second as the direct implementation (between about 80 and 105 times, in the runs I did), which is consistent with the case study.
+The following plot shows the comparison.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="n">perf</span><span class="p">[</span><span class="s2">"ess_per_s"</span><span class="p">],</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">c_dark</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="n">perf</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s2">"ESS / time (s)"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/ef57dabb876efaeecb093d35fe273cec02879acdf0f02b03190f8e80848c81b1.png" src="_images/ef57dabb876efaeecb093d35fe273cec02879acdf0f02b03190f8e80848c81b1.png" />
+</div>
+</div>
+<p>One result differs from the case study, where the second alternative was almost twice as fast as the first.
+Here, the difference between them is much smaller, and the third alternative is a little behind both, mainly because its ESS for <code class="docutils literal notranslate"><span class="pre">I</span></code> is lower.</p>
+<p>The alternatives take less than a second each, so these differences could be due to chance and to variation in run time.
+To see how much they vary, I ran each alternative five more times with different seeds.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">models</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Alt 1"</span><span class="p">:</span> <span class="n">model_1</span><span class="p">,</span> <span class="s2">"Alt 2"</span><span class="p">:</span> <span class="n">model_2</span><span class="p">,</span> <span class="s2">"Alt 3"</span><span class="p">:</span> <span class="n">model_3</span><span class="p">}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
+        <span class="n">idata</span><span class="p">,</span> <span class="n">times_rep</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+        <span class="n">ess</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">az</span><span class="o">.</span><span class="n">ess</span><span class="p">(</span><span class="n">idata</span><span class="o">.</span><span class="n">posterior</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">(),</span> <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"I"</span><span class="p">],</span> <span class="n">method</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">)[</span><span class="s2">"I"</span><span class="p">])</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span> <span class="n">ess_per_s</span><span class="o">=</span><span class="n">ess</span> <span class="o">/</span> <span class="n">times_rep</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
+
+<span class="n">repeats</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="n">repeats</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"model"</span><span class="p">)[</span><span class="s2">"ess_per_s"</span><span class="p">]</span><span class="o">.</span><span class="n">describe</span><span class="p">()[[</span><span class="s2">"min"</span><span class="p">,</span> <span class="s2">"50%"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>min</th>
+      <th>50%</th>
+      <th>max</th>
+    </tr>
+    <tr>
+      <th>model</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Alt 1</th>
+      <td>29075.0</td>
+      <td>31927.0</td>
+      <td>35548.0</td>
+    </tr>
+    <tr>
+      <th>Alt 2</th>
+      <td>31256.0</td>
+      <td>31731.0</td>
+      <td>32965.0</td>
+    </tr>
+    <tr>
+      <th>Alt 3</th>
+      <td>26463.0</td>
+      <td>27581.0</td>
+      <td>28116.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Across the five runs, the first and second alternatives overlap: both yield roughly 30,000 to 35,000 effective samples per second.
+The exact numbers change a little each time the notebook runs, because the run times vary.
+So with nutpie, I don’t see a difference between them.
+The third alternative is consistently a little lower, about 27,000.</p>
+<p>Another way to compare the implementations is to count gradient evaluations per iteration, which measures the geometry of each one, regardless of what each evaluation costs.
+nutpie records the number of leapfrog steps in each iteration as <code class="docutils literal notranslate"><span class="pre">n_steps</span></code>, and each step takes one gradient evaluation.
+The following function plots the distribution of <code class="docutils literal notranslate"><span class="pre">n_steps</span></code> for each implementation.
+Each implementation gets a column; the outer band runs from the 10th to the 90th percentile of the number of steps per iteration, the next band from the 20th to the 80th, and so on, and the line shows the median.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">plot_gradient_bands</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
+    <span class="n">probs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">91</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
+        <span class="n">steps</span> <span class="o">=</span> <span class="n">idatas</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">sample_stats</span><span class="p">[</span><span class="s2">"n_steps"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">probs</span><span class="p">)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">]</span>
+        <span class="n">colors</span> <span class="o">=</span> <span class="p">[</span><span class="n">c_light</span><span class="p">,</span> <span class="n">c_light_highlight</span><span class="p">,</span> <span class="n">c_mid</span><span class="p">,</span> <span class="n">c_mid_highlight</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">colors</span><span class="p">):</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">q</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">q</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span> <span class="o">-</span> <span class="n">j</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">[</span><span class="n">q</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="n">q</span><span class="p">[</span><span class="mi">4</span><span class="p">]],</span> <span class="n">color</span><span class="o">=</span><span class="n">c_dark</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)),</span> <span class="n">names</span><span class="p">)</span>
+    <span class="n">decorate</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s2">"Gradient evaluations per iteration"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">])</span>
+
+
+<span class="n">plot_gradient_bands</span><span class="p">([</span><span class="s2">"Nom"</span><span class="p">,</span> <span class="s2">"Alt 1"</span><span class="p">,</span> <span class="s2">"Alt 2"</span><span class="p">,</span> <span class="s2">"Alt 3"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/dce7360e53c157815ff3635794374b4c165caaa78b68677be13f4508c9e38a4a.png" src="_images/dce7360e53c157815ff3635794374b4c165caaa78b68677be13f4508c9e38a4a.png" />
+</div>
+</div>
+<p>The direct implementation needs many more gradient evaluations than the alternatives, and the number varies a lot from one iteration to the next.
+According to Betancourt, that’s because the trajectories that go farther into the tails need more steps to come back.
+To see the alternatives, here’s the same plot without the direct implementation.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plot_gradient_bands</span><span class="p">([</span><span class="s2">"Alt 1"</span><span class="p">,</span> <span class="s2">"Alt 2"</span><span class="p">,</span> <span class="s2">"Alt 3"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/59498b5c35976179cd1f6e9fd243b41bbb7380d34069d2e614aac26b59404007.png" src="_images/59498b5c35976179cd1f6e9fd243b41bbb7380d34069d2e614aac26b59404007.png" />
+</div>
+</div>
+<p>The bands for the alternatives are flat lines, because nearly every iteration takes the same number of steps.
+The following table shows the smallest and largest number of steps, some percentiles, the mean, and the share of all steps that come from the 10% of iterations with the most steps.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">step_summary</span><span class="p">(</span><span class="n">idata</span><span class="p">):</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">idata</span><span class="o">.</span><span class="n">sample_stats</span><span class="p">[</span><span class="s2">"n_steps"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="n">steps</span><span class="p">[</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span> <span class="o">//</span> <span class="mi">10</span> <span class="p">:]</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span>
+        <span class="nb">min</span><span class="o">=</span><span class="n">steps</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
+        <span class="n">p10</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+        <span class="n">p50</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span>
+        <span class="n">p90</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="mi">90</span><span class="p">),</span>
+        <span class="n">p99</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="mi">99</span><span class="p">),</span>
+        <span class="nb">max</span><span class="o">=</span><span class="n">steps</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+        <span class="n">mean</span><span class="o">=</span><span class="n">steps</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+        <span class="n">top_10pct_share</span><span class="o">=</span><span class="n">top</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">steps</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+    <span class="p">)</span>
+
+
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">step_summary</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">idatas</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>min</th>
+      <th>p10</th>
+      <th>p50</th>
+      <th>p90</th>
+      <th>p99</th>
+      <th>max</th>
+      <th>mean</th>
+      <th>top_10pct_share</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Nom</th>
+      <td>15.0</td>
+      <td>63.0</td>
+      <td>191.0</td>
+      <td>767.0</td>
+      <td>3071.0</td>
+      <td>118847.0</td>
+      <td>403.81</td>
+      <td>0.52</td>
+    </tr>
+    <tr>
+      <th>Alt 1</th>
+      <td>7.0</td>
+      <td>15.0</td>
+      <td>15.0</td>
+      <td>15.0</td>
+      <td>15.0</td>
+      <td>15.0</td>
+      <td>15.00</td>
+      <td>0.10</td>
+    </tr>
+    <tr>
+      <th>Alt 2</th>
+      <td>7.0</td>
+      <td>15.0</td>
+      <td>15.0</td>
+      <td>15.0</td>
+      <td>15.0</td>
+      <td>15.0</td>
+      <td>15.00</td>
+      <td>0.10</td>
+    </tr>
+    <tr>
+      <th>Alt 3</th>
+      <td>7.0</td>
+      <td>7.0</td>
+      <td>7.0</td>
+      <td>7.0</td>
+      <td>7.0</td>
+      <td>15.0</td>
+      <td>7.01</td>
+      <td>0.10</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>For the direct implementation, the median is 191 steps per iteration, but the mean is about 400, because the distribution has a long tail: the 99th percentile is about 3,000, and the longest trajectory took about 119,000 steps.
+The 10% of iterations with the most steps account for about half of all steps.
+The first two alternatives take 15 steps in nearly every iteration, and the third takes 7.
+That’s consistent with the case study, where the alternatives needed fewer than 50 gradient evaluations per iteration and the direct implementation sometimes needed thousands.
+In the case study, too, the third alternative took the fewest steps, but Betancourt found the second alternative more efficient overall, because the tangent is expensive to compute.
+Here, the third alternative takes less time than the others, but it yields fewer effective samples of <code class="docutils literal notranslate"><span class="pre">I</span></code>, so it ends up a little behind.</p>
+</section>
+<section id="the-half-cauchy-distribution">
+<h2>The half-Cauchy distribution<a class="headerlink" href="#the-half-cauchy-distribution" title="Link to this heading">#</a></h2>
+<p>The half-Cauchy distribution is often used as a prior for scale parameters, and the same reparameterization works for it.
+The direct implementation is a half-Cauchy variable, which is constrained to be positive.
+The reparameterized version is the same as the second alternative, except that <em>x</em><sub><em>a</em></sub> is half-normal, so <em>x</em> is positive.</p>
+<p>The following cell runs both and computes their diagnostics.
+When you run it, you might see the warning “x must be positive!” from <code class="docutils literal notranslate"><span class="pre">khat</span></code>.
+For the half-Cauchy, <code class="docutils literal notranslate"><span class="pre">tail_khats</span></code> still splits the draws at the median, and the right tail is the one that matters.
+If a draw equals the median exactly, which can happen because NUTS sometimes returns the same point twice, the left half contains a zero, so <code class="docutils literal notranslate"><span class="pre">khat</span></code> prints the warning and returns 0 for the left tail, as Betancourt’s function does.
+That doesn’t change the larger of the two values.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span> <span class="k">as</span> <span class="n">model_half_nom</span><span class="p">:</span>
+    <span class="n">pm</span><span class="o">.</span><span class="n">HalfCauchy</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+
+<span class="n">idata_half_nom</span><span class="p">,</span> <span class="n">times_half_nom</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">model_half_nom</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span> <span class="k">as</span> <span class="n">model_half_alt</span><span class="p">:</span>
+    <span class="n">x_a</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">HalfNormal</span><span class="p">(</span><span class="s2">"x_a"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">x_b</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">InverseGamma</span><span class="p">(</span><span class="s2">"x_b"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">x_a</span> <span class="o">*</span> <span class="n">pm</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">x_b</span><span class="p">))</span>
+
+<span class="n">idata_half_alt</span><span class="p">,</span> <span class="n">times_half_alt</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">model_half_alt</span><span class="p">)</span>
+
+<span class="n">half</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Half nom"</span><span class="p">:</span> <span class="n">diagnose</span><span class="p">(</span><span class="n">idata_half_nom</span><span class="p">),</span> <span class="s2">"Half alt"</span><span class="p">:</span> <span class="n">diagnose</span><span class="p">(</span><span class="n">idata_half_alt</span><span class="p">)})</span><span class="o">.</span><span class="n">T</span>
+<span class="n">half</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>x must be positive!
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>divergences</th>
+      <th>saturated</th>
+      <th>min_ebfmi</th>
+      <th>min_ess_per_iter</th>
+      <th>max_rhat_split</th>
+      <th>max_rhat_rank_check</th>
+      <th>min_khat</th>
+      <th>max_khat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Half nom</th>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.781</td>
+      <td>0.309</td>
+      <td>1.0</td>
+      <td>1.000</td>
+      <td>0.898</td>
+      <td>0.983</td>
+    </tr>
+    <tr>
+      <th>Half alt</th>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.807</td>
+      <td>0.219</td>
+      <td>1.0</td>
+      <td>1.001</td>
+      <td>0.896</td>
+      <td>0.981</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Both implementations pass every diagnostic except tail <em>k̂</em>, which is about 0.9 to 1.0 for both.</p>
+<p>To check that the two implementations yield the same distribution, the following plot shows histograms of the 10th component from each, for values below 25.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">bins</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">25.01</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">idata</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">edge</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="p">(</span><span class="n">idata_half_nom</span><span class="p">,</span> <span class="n">c_dark</span><span class="p">,</span> <span class="n">c_dark_highlight</span><span class="p">,</span> <span class="s2">"Nominal"</span><span class="p">),</span>
+    <span class="p">(</span><span class="n">idata_half_alt</span><span class="p">,</span> <span class="n">c_light</span><span class="p">,</span> <span class="n">c_light_highlight</span><span class="p">,</span> <span class="s2">"Alternative"</span><span class="p">),</span>
+<span class="p">]:</span>
+    <span class="n">x10</span> <span class="o">=</span> <span class="n">flatten</span><span class="p">(</span><span class="n">idata</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">)[:,</span> <span class="mi">9</span><span class="p">]</span>
+    <span class="n">x10</span> <span class="o">=</span> <span class="n">x10</span><span class="p">[</span><span class="n">x10</span> <span class="o">&lt;</span> <span class="mi">25</span><span class="p">]</span>
+    <span class="n">weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x10</span><span class="p">),</span> <span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">x10</span><span class="p">))</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">x10</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="n">bins</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="n">edge</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">yticks</span><span class="p">([])</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"x[10]"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/6125a4144c6e21457f7a18aa07019360210c42d1868817321a1975207e526b72.png" src="_images/6125a4144c6e21457f7a18aa07019360210c42d1868817321a1975207e526b72.png" />
+</div>
+</div>
+<p>The histograms are almost indistinguishable, so the two implementations agree.</p>
+</section>
+<section id="summary">
+<h2>Summary<a class="headerlink" href="#summary" title="Link to this heading">#</a></h2>
+<p>The main results of the case study hold up with PyMC and nutpie.
+The direct implementation of the Cauchy passes the usual diagnostics, but only by taking hundreds or thousands of steps per iteration, and it comes close to the thresholds for E-BFMI and ESS per iteration.
+All three alternatives recover the distribution with short, consistent trajectories, and they yield roughly 100 times as many effective samples per second.</p>
+<p>Two details are different.
+With nutpie, the second alternative is not noticeably faster than the first, so I can’t confirm that avoiding the division makes a difference.
+And the third alternative, which takes the fewest steps, is a little less efficient than the others, because it yields fewer effective samples.</p>
+<p>As Betancourt says in his conclusion, these alternatives might not matter much in practice: a Cauchy prior doesn’t always lead to a posterior with heavy tails, because even a little data can tame them.
+But when the posterior does have heavy tails, the alternatives are a simple way to avoid the cost of the direct implementation.</p>
+</section>
+<section id="computing-environment">
+<h2>Computing environment<a class="headerlink" href="#computing-environment" title="Link to this heading">#</a></h2>
+<p>The case study ran with RStan 2.18. This notebook ran with:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">arviz</span><span class="o">,</span><span class="w"> </span><span class="nn">pymc</span><span class="o">,</span><span class="w"> </span><span class="nn">nutpie</span><span class="o">,</span><span class="w"> </span><span class="nn">platform</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Python </span><span class="si">{</span><span class="n">platform</span><span class="o">.</span><span class="n">python_version</span><span class="p">()</span><span class="si">}</span><span class="s2">, PyMC </span><span class="si">{</span><span class="n">pymc</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">, ArviZ </span><span class="si">{</span><span class="n">arviz</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">, nutpie </span><span class="si">{</span><span class="n">nutpie</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Python 3.12.16, PyMC 6.5.1, ArviZ 1.3.0, nutpie 0.16.11
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="cauchy_blog.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">The Cauchy distribution is expensive to sample</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-cauchy-distribution">The Cauchy distribution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-i-compared-and-how">What I compared, and how</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-direct-implementation">The direct implementation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#first-alternative">First alternative</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#second-alternative">Second alternative</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#third-alternative">Third alternative</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#do-the-samples-pass-the-diagnostics">Do the samples pass the diagnostics?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#which-implementation-is-most-efficient">Which implementation is most efficient?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-half-cauchy-distribution">The half-Cauchy distribution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#computing-environment">Computing environment</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Allen B. Downey
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

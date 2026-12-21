@@ -34,9 +34,9 @@
     <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=4a39c7ea"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
     <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
@@ -171,6 +171,8 @@
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">The Girl Born on Tuesday</a></li>
 <li class="toctree-l1"><a class="reference internal" href="bertrand.html">Bertrand’s Boxes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migration.html">Population Growth and Migration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cauchy_blog.html">The Cauchy distribution is expensive to sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sampling_the_cauchy.html">Sampling from the Cauchy distribution in PyMC</a></li>
 </ul>
 
     </div>
@@ -445,7 +447,7 @@ Now we’ll make it quantitative – with Bayes’s Theorem.</p>
 <p>Let’s start with four kinds of two-child families.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">kinds</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;Boy Boy&#39;</span><span class="p">,</span> <span class="s1">&#39;Boy Girl&#39;</span><span class="p">,</span> <span class="s1">&#39;Girl Boy&#39;</span><span class="p">,</span> <span class="s1">&#39;Girl Girl&#39;</span><span class="p">]</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">kinds</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Boy Boy'</span><span class="p">,</span> <span class="s1">'Boy Girl'</span><span class="p">,</span> <span class="s1">'Girl Boy'</span><span class="p">,</span> <span class="s1">'Girl Girl'</span><span class="p">]</span>
 </pre></div>
 </div>
 </div>
@@ -470,7 +472,7 @@ Now we’ll make it quantitative – with Bayes’s Theorem.</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
 
 <span class="n">prior</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">kinds</span><span class="p">)</span>
-<span class="n">display</span><span class="p">(</span><span class="n">prior</span><span class="p">,</span> <span class="s1">&#39;prior&#39;</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">prior</span><span class="p">,</span> <span class="s1">'prior'</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -543,7 +545,7 @@ Now we’ll make it quantitative – with Bayes’s Theorem.</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">posterior</span> <span class="o">=</span> <span class="n">prior</span> <span class="o">*</span> <span class="n">likelihood</span>
 <span class="n">posterior</span> <span class="o">/=</span> <span class="n">posterior</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-<span class="n">display</span><span class="p">(</span><span class="n">posterior</span><span class="p">,</span> <span class="s1">&#39;posterior&#39;</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">posterior</span><span class="p">,</span> <span class="s1">'posterior'</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -659,7 +661,7 @@ In general, if we are given that a family has at least one girl with a particula
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rational</span>
 
 <span class="n">prior</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">Rational</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">kinds</span><span class="p">)</span>
-<span class="n">display</span><span class="p">(</span><span class="n">prior</span><span class="p">,</span> <span class="s1">&#39;prior&#39;</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">prior</span><span class="p">,</span> <span class="s1">'prior'</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -711,7 +713,7 @@ In general, if we are given that a family has at least one girl with a particula
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">symbols</span>
 
-<span class="n">p</span> <span class="o">=</span> <span class="n">symbols</span><span class="p">(</span><span class="s1">&#39;p&#39;</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">symbols</span><span class="p">(</span><span class="s1">'p'</span><span class="p">)</span>
 
 <span class="n">likelihood</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="n">p</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">]</span>
 <span class="n">likelihood</span>
@@ -748,7 +750,7 @@ Girl Girl (p - 2)/(p - 4)
 <p>If we plug in <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">=</span> <span class="pre">1/7</span></code>, we get <code class="docutils literal notranslate"><span class="pre">13/27</span></code> again.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">prob</span> <span class="o">=</span> <span class="n">posterior</span><span class="p">[</span><span class="s1">&#39;Girl Girl&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">subs</span><span class="p">({</span><span class="n">p</span><span class="p">:</span> <span class="n">Rational</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">)})</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">prob</span> <span class="o">=</span> <span class="n">posterior</span><span class="p">[</span><span class="s1">'Girl Girl'</span><span class="p">]</span><span class="o">.</span><span class="n">subs</span><span class="p">({</span><span class="n">p</span><span class="p">:</span> <span class="n">Rational</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">)})</span>
 <span class="n">prob</span>
 </pre></div>
 </div>
@@ -761,7 +763,7 @@ Girl Girl (p - 2)/(p - 4)
 <p>Or for the girl named Florida, let’s assume one girl out of 1000 is named Florida.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">prob</span> <span class="o">=</span> <span class="n">posterior</span><span class="p">[</span><span class="s1">&#39;Girl Girl&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">subs</span><span class="p">({</span><span class="n">p</span><span class="p">:</span> <span class="n">Rational</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)})</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">prob</span> <span class="o">=</span> <span class="n">posterior</span><span class="p">[</span><span class="s1">'Girl Girl'</span><span class="p">]</span><span class="o">.</span><span class="n">subs</span><span class="p">({</span><span class="n">p</span><span class="p">:</span> <span class="n">Rational</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)})</span>
 <span class="n">prob</span>
 </pre></div>
 </div>
@@ -778,8 +780,8 @@ Girl Girl (p - 2)/(p - 4)
 <span class="n">ys</span> <span class="o">=</span> <span class="p">(</span><span class="n">xs</span><span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">xs</span><span class="o">-</span><span class="mi">4</span><span class="p">)</span>
 
 <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">ys</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">&#39;Prevalence of the property&#39;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">&#39;Conditional probability of two girls&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'Prevalence of the property'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">'Conditional probability of two girls'</span><span class="p">)</span>
 <span class="kc">None</span>
 </pre></div>
 </div>

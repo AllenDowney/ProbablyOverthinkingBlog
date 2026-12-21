@@ -34,9 +34,9 @@
     <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=4a39c7ea"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
     <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
@@ -63,6 +63,7 @@
     <script>DOCUMENTATION_OPTIONS.pagename = 'migration';</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="The Cauchy distribution is expensive to sample" href="cauchy_blog.html" />
     <link rel="prev" title="Bertrand’s Boxes" href="bertrand.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -168,6 +169,8 @@
 <li class="toctree-l1"><a class="reference internal" href="tuesday.html">The Girl Born on Tuesday</a></li>
 <li class="toctree-l1"><a class="reference internal" href="bertrand.html">Bertrand’s Boxes</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Population Growth and Migration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cauchy_blog.html">The Cauchy distribution is expensive to sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sampling_the_cauchy.html">Sampling from the Cauchy distribution in PyMC</a></li>
 </ul>
 
     </div>
@@ -355,7 +358,7 @@ Fortunately, Our World in Data has just the information we need!</p>
 <p class="expanded admonition-title">Hide code cell content</p>
 </summary>
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Install empiricaldist if we don&#39;t already have it</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Install empiricaldist if we don't already have it</span>
 
 <span class="k">try</span><span class="p">:</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">empiricaldist</span>
@@ -382,11 +385,11 @@ Fortunately, Our World in Data has just the information we need!</p>
         <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlretrieve</span>
 
         <span class="n">local</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">urlretrieve</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Downloaded &quot;</span> <span class="o">+</span> <span class="n">local</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Downloaded "</span> <span class="o">+</span> <span class="n">local</span><span class="p">)</span>
 
 
 <span class="n">download</span><span class="p">(</span>
-    <span class="s2">&quot;https://github.com/AllenDowney/ProbablyOverthinkingIt/raw/book/notebooks/utils.py&quot;</span>
+    <span class="s2">"https://github.com/AllenDowney/ProbablyOverthinkingIt/raw/book/notebooks/utils.py"</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -416,9 +419,9 @@ Fortunately, Our World in Data has just the information we need!</p>
 <p>This dataset includes “The annual change in population with migration included versus the change if there was zero migration (neither emigration nor immigration). The latter, therefore, represents the population change based only on domestic births and deaths.”</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">filename</span> <span class="o">=</span> <span class="s1">&#39;population-growth-rate-with-and-without-migration.csv&#39;</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">filename</span> <span class="o">=</span> <span class="s1">'population-growth-rate-with-and-without-migration.csv'</span>
 <span class="n">download</span><span class="p">(</span>
-    <span class="sa">f</span><span class="s2">&quot;https://github.com/AllenDowney/ProbablyOverthinkingIt/raw/book/data/</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="sa">f</span><span class="s2">"https://github.com/AllenDowney/ProbablyOverthinkingIt/raw/book/data/</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -432,10 +435,10 @@ Fortunately, Our World in Data has just the information we need!</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Index([&#39;Entity&#39;, &#39;Code&#39;, &#39;Year&#39;,
-       &#39;Growth rate - Sex: all - Age: all - Variant: estimates&#39;,
-       &#39;Natural growth rate - Sex: all - Age: all - Variant: estimates&#39;],
-      dtype=&#39;object&#39;)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Index(['Entity', 'Code', 'Year',
+       'Growth rate - Sex: all - Age: all - Variant: estimates',
+       'Natural growth rate - Sex: all - Age: all - Variant: estimates'],
+      dtype='object')
 </pre></div>
 </div>
 </div>
@@ -443,15 +446,15 @@ Fortunately, Our World in Data has just the information we need!</p>
 <p>I’ll look at data going back to 1990.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">recent</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s1">&#39;Year &gt;= 1990&#39;</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">recent</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s1">'Year &gt;= 1990'</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">growth_with</span> <span class="o">=</span> <span class="s1">&#39;Growth rate - Sex: all - Age: all - Variant: estimates&#39;</span>
-<span class="n">growth_without</span> <span class="o">=</span> <span class="s1">&#39;Natural growth rate - Sex: all - Age: all - Variant: estimates&#39;</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">growth_with</span> <span class="o">=</span> <span class="s1">'Growth rate - Sex: all - Age: all - Variant: estimates'</span>
+<span class="n">growth_without</span> <span class="o">=</span> <span class="s1">'Natural growth rate - Sex: all - Age: all - Variant: estimates'</span>
 </pre></div>
 </div>
 </div>
@@ -459,20 +462,20 @@ Fortunately, Our World in Data has just the information we need!</p>
 <p>Here are the results for Spain.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">country</span> <span class="o">=</span> <span class="s1">&#39;Spain&#39;</span>
-<span class="n">group</span> <span class="o">=</span> <span class="n">recent</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Entity == &quot;</span><span class="si">{</span><span class="n">country</span><span class="si">}</span><span class="s1">&quot;&#39;</span><span class="p">)</span>
-<span class="n">group</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">group</span><span class="p">[</span><span class="s1">&#39;Year&#39;</span><span class="p">]</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">country</span> <span class="o">=</span> <span class="s1">'Spain'</span>
+<span class="n">group</span> <span class="o">=</span> <span class="n">recent</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Entity == "</span><span class="si">{</span><span class="n">country</span><span class="si">}</span><span class="s1">"'</span><span class="p">)</span>
+<span class="n">group</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">group</span><span class="p">[</span><span class="s1">'Year'</span><span class="p">]</span>
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">1990</span><span class="p">,</span> <span class="mi">2022</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;gray&#39;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>
-<span class="n">group</span><span class="p">[</span><span class="n">growth_with</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="s1">&#39;With migration&#39;</span><span class="p">)</span>
-<span class="n">group</span><span class="p">[</span><span class="n">growth_without</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="s1">&#39;Without migration&#39;</span><span class="p">)</span>
-<span class="n">decorate</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">country</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s1">&#39;Percent growth&#39;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">&#39;migration0.png&#39;</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">1990</span><span class="p">,</span> <span class="mi">2022</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>
+<span class="n">group</span><span class="p">[</span><span class="n">growth_with</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="s1">'With migration'</span><span class="p">)</span>
+<span class="n">group</span><span class="p">[</span><span class="n">growth_without</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="s1">'Without migration'</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">country</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s1">'Percent growth'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">'migration0.png'</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -530,7 +533,7 @@ Without migration, it would have grown by only 2.6%.</p>
 <p>Looking across all countries and regions, we can see more general patterns.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grouped</span> <span class="o">=</span> <span class="n">recent</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">&#39;Entity&#39;</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grouped</span> <span class="o">=</span> <span class="n">recent</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">'Entity'</span><span class="p">)</span>
 <span class="n">series_with</span> <span class="o">=</span> <span class="n">grouped</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">func_with</span><span class="p">)</span>
 <span class="n">series_without</span> <span class="o">=</span> <span class="n">grouped</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">func_without</span><span class="p">)</span>
 </pre></div>
@@ -539,8 +542,8 @@ Without migration, it would have grown by only 2.6%.</p>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">growth_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">&#39;With migration&#39;</span><span class="p">:</span> <span class="n">grouped</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">func_with</span><span class="p">),</span>
-                          <span class="s1">&#39;Without migration&#39;</span><span class="p">:</span> <span class="n">grouped</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">func_without</span><span class="p">)})</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">growth_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'With migration'</span><span class="p">:</span> <span class="n">grouped</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">func_with</span><span class="p">),</span>
+                          <span class="s1">'Without migration'</span><span class="p">:</span> <span class="n">grouped</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">func_without</span><span class="p">)})</span>
 <span class="n">growth_df</span>
 </pre></div>
 </div>
@@ -636,7 +639,7 @@ Without migration, it would have grown by only 2.6%.</p>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">growth_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">&#39;Europe (UN)&#39;</span><span class="p">]</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">growth_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'Europe (UN)'</span><span class="p">]</span>
 </pre></div>
 </div>
 </div>
@@ -650,7 +653,7 @@ Name: Europe (UN), dtype: float64
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">growth_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">&#39;Northern America (UN)&#39;</span><span class="p">]</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">growth_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'Northern America (UN)'</span><span class="p">]</span>
 </pre></div>
 </div>
 </div>
@@ -698,23 +701,23 @@ They include several European countries and Japan.</p>
     
 <span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
     <span class="n">growth_df</span><span class="p">,</span>
-    <span class="n">x</span><span class="o">=</span><span class="s1">&#39;With migration&#39;</span><span class="p">,</span>
-    <span class="n">y</span><span class="o">=</span><span class="s1">&#39;Without migration&#39;</span><span class="p">,</span>
+    <span class="n">x</span><span class="o">=</span><span class="s1">'With migration'</span><span class="p">,</span>
+    <span class="n">y</span><span class="o">=</span><span class="s1">'Without migration'</span><span class="p">,</span>
     <span class="n">hover_name</span><span class="o">=</span><span class="n">growth_df</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
-    <span class="n">title</span><span class="o">=</span><span class="s1">&#39;Population growth, 1990-2022, with and without international migration&#39;</span>
+    <span class="n">title</span><span class="o">=</span><span class="s1">'Population growth, 1990-2022, with and without international migration'</span>
 <span class="p">)</span>
 
 <span class="n">fig</span><span class="o">.</span><span class="n">add_shape</span><span class="p">(</span>
-    <span class="nb">type</span><span class="o">=</span><span class="s1">&#39;line&#39;</span><span class="p">,</span>
+    <span class="nb">type</span><span class="o">=</span><span class="s1">'line'</span><span class="p">,</span>
     <span class="n">x0</span><span class="o">=-</span><span class="mi">10</span><span class="p">,</span> <span class="n">y0</span><span class="o">=-</span><span class="mi">10</span><span class="p">,</span> <span class="n">x1</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
-    <span class="n">line</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s1">&#39;gray&#39;</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+    <span class="n">line</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
     <span class="n">opacity</span><span class="o">=</span><span class="mf">0.4</span>
 <span class="p">)</span>
 
 
-<span class="n">entities</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;United States&#39;</span><span class="p">,</span> <span class="s1">&#39;Germany&#39;</span><span class="p">,</span> <span class="s1">&#39;Japan&#39;</span><span class="p">,</span> <span class="s1">&#39;Russia&#39;</span><span class="p">,</span> 
-            <span class="s1">&#39;Canada&#39;</span><span class="p">,</span> <span class="s1">&#39;Switzerland&#39;</span><span class="p">,</span> <span class="s1">&#39;Spain&#39;</span><span class="p">,</span>
-            <span class="s1">&#39;Dominica&#39;</span><span class="p">,</span> <span class="s1">&#39;Puerto Rico&#39;</span><span class="p">]</span>
+<span class="n">entities</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'United States'</span><span class="p">,</span> <span class="s1">'Germany'</span><span class="p">,</span> <span class="s1">'Japan'</span><span class="p">,</span> <span class="s1">'Russia'</span><span class="p">,</span> 
+            <span class="s1">'Canada'</span><span class="p">,</span> <span class="s1">'Switzerland'</span><span class="p">,</span> <span class="s1">'Spain'</span><span class="p">,</span>
+            <span class="s1">'Dominica'</span><span class="p">,</span> <span class="s1">'Puerto Rico'</span><span class="p">]</span>
 <span class="k">for</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">entities</span><span class="p">:</span>
     <span class="n">label_entity</span><span class="p">(</span><span class="n">entity</span><span class="p">)</span>
 
@@ -722,7 +725,7 @@ They include several European countries and Japan.</p>
 <span class="n">fig</span><span class="o">.</span><span class="n">update_yaxes</span><span class="p">(</span><span class="nb">range</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">])</span>
 
 <span class="n">fig</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="n">fig</span><span class="o">.</span><span class="n">write_image</span><span class="p">(</span><span class="s1">&#39;migration1.png&#39;</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">write_image</span><span class="p">(</span><span class="s1">'migration1.png'</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -834,6 +837,15 @@ if (outputEl) {{
         <p class="prev-next-subtitle">previous</p>
         <p class="prev-next-title">Bertrand’s Boxes</p>
       </div>
+    </a>
+    <a class="right-next"
+       href="cauchy_blog.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">The Cauchy distribution is expensive to sample</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
     </a>
 </div>
                 </footer>
