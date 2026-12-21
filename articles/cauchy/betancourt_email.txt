@@ -1,0 +1,23 @@
+inquiries@symplectomorphic.com
+Replicating "Fitting the Cauchy Distribution" in PyMC
+
+Hi Michael,
+
+I replicated your 2018 case study "Fitting the Cauchy Distribution" with PyMC and the nutpie sampler, using the same models and run sizes (4 chains, 1,000 warmup and 10,000 draws, max tree depth 20 for the nominal fit). I wrote a short summary on my blog: https://www.allendowney.com/blog/2026/12/21/mcmc-sampling-from-long-tailed-distributions/
+
+The notebook with the details is here: https://allendowney.github.io/ProbablyOverthinkingBlog/sampling_the_cauchy.html
+
+The main results hold up well. All four implementations pass every diagnostic except tail khat, and all of them recover the 5%, 50% and 95% quantiles. The nominal fit had no divergences or saturated trees, but its E-BFMI (0.25) and ESS per iteration (0.0017) were close to the warning thresholds. It needed a median of 191 leapfrog steps per iteration and about 3,000 at the 99th percentile. The first two alternatives took 15 steps on every iteration and the third took 7. For the indicator I, the alternatives gave about 100 times as many effective samples per second as the nominal implementation.
+
+One result differed: with nutpie, the second alternative was not noticeably faster than the first. The difference between them was within run-to-run noise. The third alternative was slightly behind both, because its ESS for I was lower despite the shorter trajectories.
+
+While porting your utility code, I noticed two things that might be bugs:
+
+1. In stan_utility.R, check_tail_khat(fit) reads the global fit_nom (lines 149 and 152) instead of its fit argument. I think this is why the tail khat values in the case study are identical to the last digit for every fit. Also, the warning on line 163 prints khats[1] twice; I think the second one should be khats[2].
+
+2. In the contour plots for the first two alternatives (lines 198 and 263 of the Rmd), dgamma(..., 0.5, 1 / 0.5) passes 2 as the rate, since the third positional argument of dgamma is the rate. The models use gamma(0.5, 0.5), with rate 1/2, and inv_gamma(0.5, 0.5), with scale 1/2, so the plots show the joint densities for a Cauchy with scale 1/2. The geometry looks the same, but the contours are shifted by log 4 along the log(x_b) axis.
+
+Neither of these changes the conclusions, and I may have misread something, so please let me know if I have. Thanks for the case study, which is still the clearest explanation I know of why the Cauchy is hard to sample and how to fix it.
+
+Best,
+Allen
