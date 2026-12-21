@@ -58,21 +58,34 @@ with pm.Model() as model_nom:
     x = pm.Cauchy("x", 0, 1, shape=50)
 ```
 
-The other three implementations write the Cauchy variables as a function of other variables that are easier to sample:
+The other three implementations write the Cauchy variables as a function of other variables that are easier to sample.
 
-1. A standard normal variable divided by the square root of a gamma variable with shape and rate 1/2. That's the construction of Student's t distribution with one degree of freedom, which is the Cauchy distribution.
+The first alternative divides a standard normal variable by the square root of a gamma variable with shape and rate 1/2.
+That's the construction of Student's t distribution with one degree of freedom, which is the Cauchy distribution.
 
-2. A standard normal variable multiplied by the square root of an inverse gamma variable. This is equivalent to the first alternative, but Betancourt argues that a multiplication is cheaper to compute than a division.
+```python
+with pm.Model() as model_1:
+    x_a = pm.Normal("x_a", 0, 1, shape=50)
+    x_b = pm.Gamma("x_b", alpha=0.5, beta=0.5, shape=50)
+    x = pm.Deterministic("x", x_a / pm.math.sqrt(x_b))
+```
 
-3. The inverse CDF of the Cauchy distribution, $\tan(\pi(u - 1/2))$, applied to a uniform variable $u$.
-
-Here's the second alternative in PyMC:
+The second alternative multiplies a standard normal variable by the square root of an inverse gamma variable.
+This is equivalent to the first alternative, but Betancourt argues that a multiplication is cheaper to compute than a division.
 
 ```python
 with pm.Model() as model_2:
     x_a = pm.Normal("x_a", 0, 1, shape=50)
     x_b = pm.InverseGamma("x_b", alpha=0.5, beta=0.5, shape=50)
     x = pm.Deterministic("x", x_a * pm.math.sqrt(x_b))
+```
+
+The third alternative applies the inverse CDF of the Cauchy distribution, $\tan(\pi(u - 1/2))$, to a uniform variable $u$.
+
+```python
+with pm.Model() as model_3:
+    u = pm.Uniform("u", 0, 1, shape=50)
+    x = pm.Deterministic("x", pm.math.tan(np.pi * (u - 0.5)))
 ```
 
 The alternatives have more parameters, or more computation per step, but they are easier to sample.
