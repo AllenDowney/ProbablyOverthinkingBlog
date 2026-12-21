@@ -29,6 +29,19 @@ MATH_RE = re.compile(
 PANDOC_RE = re.compile(r'<span class="math (inline|display)">(.*?)</span>', re.DOTALL)
 
 
+def math_options():
+    """Return the pandoc options that select plain HTML math.
+
+    Newer versions of pandoc (3.8 and later) write MathML by default and
+    need --math-method=plain; older versions write plain HTML by default
+    and reject that option.
+    """
+    help_text = subprocess.run(
+        ["pandoc", "--help"], capture_output=True, text=True, check=True
+    ).stdout
+    return ["--math-method=plain"] if "--math-method" in help_text else []
+
+
 def convert(formulas):
     """Convert TeX formulas to plain HTML with one call to pandoc.
 
@@ -43,7 +56,7 @@ def convert(formulas):
     source = "\n\n".join(paragraphs)
 
     result = subprocess.run(
-        ["pandoc", "-f", "markdown", "-t", "html", "--wrap=none"],
+        ["pandoc", "-f", "markdown", "-t", "html", "--wrap=none", *math_options()],
         input=source,
         capture_output=True,
         text=True,

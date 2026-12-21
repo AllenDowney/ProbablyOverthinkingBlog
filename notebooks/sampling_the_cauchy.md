@@ -85,7 +85,7 @@ plt.plot(ps, norm.ppf(ps), color=c_light_highlight, lw=2, label="Normal")
 decorate(xlabel="Probability", ylabel="Quantile", ylim=[-20, 20])
 ```
 
-Near the middle, the two curves are similar, but toward 0 and 1 the Cauchy quantiles head off much faster.
+Near the middle, the two curves are similar, but near the ends the Cauchy curve is much steeper: it climbs far above the normal curve near 1 and drops far below it near 0.
 
 To put numbers on that difference, the following table shows how far from the center we have to go, in each direction, to contain 95% or 99% of the probability.
 

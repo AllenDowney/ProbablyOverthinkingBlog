@@ -24,6 +24,9 @@ dependencies:
   - jupyter
   - jupytext
   - nbconvert
+  # Jupyter Book site (jb/build.sh)
+  - jupyter-book=1.0.4
+  - ghp-import
   - pip
   # Note: Some packages may need to be installed via pip if not available in conda-forge
   - pip:
