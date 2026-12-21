@@ -1,0 +1,662 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Beyond Trend Lines: My PyData Global Talk &#8212; Probably Overthinking Blog</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'beyond_trend_lines_blog';</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Sampling from the Cauchy distribution in PyMC" href="sampling_the_cauchy.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Probably Overthinking Blog</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    Probably Overthinking Blog
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Articles</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="fertility_blog.html">The Low-fertility Club Is Less Exclusive</a></li>
+<li class="toctree-l1"><a class="reference internal" href="abundance_blog.html">Estimating abundance is hard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tuesday.html">The Girl Born on Tuesday</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bertrand.html">Bertrand’s Boxes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">Population Growth and Migration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cauchy_blog.html">The Cauchy distribution is expensive to sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sampling_the_cauchy.html">Sampling from the Cauchy distribution in PyMC</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Beyond Trend Lines: My PyData Global Talk</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/AllenDowney/ProbablyOverthinkingBlog" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Source repository"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/beyond_trend_lines_blog.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Beyond Trend Lines: My PyData Global Talk</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#would-you-choose-now">Would you choose now?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-data">The data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-ladder-of-time-series-models">A ladder of time-series models</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#age-period-and-cohort">Age, period and cohort</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-a-model-not-just-a-plot">Why a model, not just a plot</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-periodcohort-model">The period–cohort model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-price-of-the-model">The price of the model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#patterns-to-reuse">Patterns to reuse</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-book">The book</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="beyond-trend-lines-my-pydata-global-talk">
+<h1>Beyond Trend Lines: My PyData Global Talk<a class="headerlink" href="#beyond-trend-lines-my-pydata-global-talk" title="Link to this heading">#</a></h1>
+<p>On December 10 I gave a talk at PyData Global 2026, “Beyond Trend Lines: Bayesian Period–Cohort Models with PyMC.”</p>
+<p>Here’s the <a class="reference external" href="https://pretalx.com/pydata-global-2026/talk/8EPHAH/">abstract from the conference site</a>:</p>
+<blockquote>
+<div><p>Many datasets measure changing populations with repeated cross-sectional samples.
+When we see a trend in data like that, the cause could be generational replacement, people changing their minds, or both.
+Bayesian period–cohort models let us estimate these effects separately—and quantify uncertainty in the results.</p>
+<p>This talk presents a practical process for developing Bayesian models in PyMC, starting with logistic regression and including first- and second-order random walks, period–cohort models, and overdispersion.
+At each step we ask what the model assumes and how those assumptions shape predictions.
+As an example, we’ll explore data from the General Social Survey (GSS) tracking public opinion in the United States.</p>
+<p>Attendees will leave with reusable PyMC patterns for Bayesian time-series and period–cohort models that they can adapt to their own data.
+Code and Colab notebooks will be public.
+Attendees should know Python and basic statistics; no prior Bayesian experience is required.</p>
+</div></blockquote>
+<p>The video is up now:</p>
+<p><a class="reference external" href="https://www.youtube.com/watch?v=vgaNKgPcYFI">https://www.youtube.com/watch?v=vgaNKgPcYFI</a></p>
+<p>The <a class="reference external" href="https://docs.google.com/presentation/d/e/2PACX-1vT_Kikw4e0dRhpSzWEs1vEC1lcfRiQacl71PKc5b6ZZaGxi9Z2GnHlzUf6wnFz4zmqyNW22_N1jiMQO/pub">slides are here</a>.
+Here’s a summary for people who would rather read than watch.</p>
+<section id="would-you-choose-now">
+<h2>Would you choose now?<a class="headerlink" href="#would-you-choose-now" title="Link to this heading">#</a></h2>
+<p>In his 2016 commencement address at Howard University, Barack Obama said:</p>
+<blockquote>
+<div><p>If you had to choose one moment in history in which you could be born, and you didn’t know ahead of time who you were going to be — what nationality, what gender, what race, whether you’d be rich or poor, gay or straight, what faith you’d be born into — you wouldn’t choose 100 years ago. You wouldn’t choose the fifties, or the sixties, or the seventies. You’d choose right now.</p>
+</div></blockquote>
+<p>This speech is the origin of the title of my book-in-progress, <em>You Would Choose Now: Measuring America’s Progress Toward Fairness and Tolerance</em>.</p>
+<p>When attitudes in a population change, there are two ways it can happen: people change their minds, or older generations are replaced by younger ones.
+Generational replacement is slow and steady; changing minds can be fast, and it can reverse.
+A trend line can’t tell you which process is driving a change – the talk is about models that can.</p>
+</section>
+<section id="the-data">
+<h2>The data<a class="headerlink" href="#the-data" title="Link to this heading">#</a></h2>
+<p>The running example is a question from the General Social Survey (GSS), a representative sample of adults in the US, run every year or two since 1973 with new respondents each time.
+Survey respondents were asked: “What about sexual relations between two adults of the same sex — do you think it is always wrong, almost always wrong, wrong only sometimes, or not wrong at all?”
+From 1973 to 2024, about 44,700 respondents answered it.</p>
+<p>The quantity I track is the percentage who chose any of the “wrong” answers.
+Through the 1970s and 1980s it was above 80% and mostly unchanged for almost two decades.</p>
+<figure class="align-default" id="btl-gss-trend">
+<a class="reference internal image-reference" href="_images/beyond_trend_lines_gss_trend.png"><img alt="_images/beyond_trend_lines_gss_trend.png" src="_images/beyond_trend_lines_gss_trend.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 10 </span><span class="caption-text">Percentage of GSS respondents who said sexual relations between two adults of the same sex are wrong, to any degree, by survey year. Error bars show 95% confidence intervals.</span><a class="headerlink" href="#btl-gss-trend" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>It started to drop steeply in the 1990s – by 2022 it was below 40%.
+In 2024 it went up; one of the things the models in the talk can do is help decide how seriously to take a departure from the trend like that one.</p>
+</section>
+<section id="a-ladder-of-time-series-models">
+<h2>A ladder of time-series models<a class="headerlink" href="#a-ladder-of-time-series-models" title="Link to this heading">#</a></h2>
+<p>To get to the period–cohort model, the first half of the talk builds up a time-series model one step at a time, in PyMC.
+Each model estimates the log odds of a “wrong” response in each year, and converts log odds to probabilities with the inverse logit function.</p>
+<ul class="simple">
+<li><p>Logistic regression assumes the log odds follow a straight line in time, so it has two parameters, an intercept and a slope. The results are easy to interpret: the slope is a rate of change, and a prediction extends the average trend into the future. But the model is based on strong assumptions, so it doesn’t always fit the data well.</p></li>
+<li><p>A random walk goes to the opposite extreme. Each year’s value is the previous year’s plus a random step, with the size of the steps estimated from the data. It makes almost no assumptions, so it connects the dots. But it’s not much use for prediction – it’s mostly descriptive.</p></li>
+<li><p>A second-order random walk (RW2) adds the random steps to the slope instead of the level, so the trend can bend, but smoothly. It’s nonparametric, so it can follow whatever happened, but it assumes that a trend continues until there is evidence that it has changed. Its predictions extend the most recent trend. It’s not widely used, but I think it’s a good balance of description and modeling.</p></li>
+</ul>
+<p>The last step deals with a pattern I see in many survey series: they jump around from year to year more than seems plausible if they reflect fundamental beliefs, which probably change slowly.
+My conjecture is that the answer people give also depends on what’s on their minds and in the news at the time.</p>
+<p>So the final model uses the RW2 for the slowly changing belief and adds a year-level noise term, which isn’t smoothed at all, to soak up short-term variation.
+I call this term overdispersion, because it allows the variation from year to year to be more dispersed than random sampling alone would produce.</p>
+<p>The RW2 and the noise term compete to explain variation over time.
+The allocation helps answer a useful question: when the last point departs from the trend, should we expect the next one to return to the trend, or is this the start of a reversal?
+The answer depends on how volatile the series has been in the past.
+If there’s been little volatility, we should take a new jump seriously; if there’s been a lot, maybe not.</p>
+<p>For the GSS question, past volatility is low, so even with overdispersion the model treats the 2024 uptick as a likely change in the trend, not noise.
+The predicted trend follows it, only a little less steeply than without overdispersion.</p>
+<p>For contrast, I showed a question with high volatility: confidence in the US Supreme Court, which was historically high and has dropped since about 2020.</p>
+<figure class="align-default" id="btl-court-rw2">
+<a class="reference internal image-reference" href="_images/beyond_trend_lines_court_rw2.png"><img alt="_images/beyond_trend_lines_court_rw2.png" src="_images/beyond_trend_lines_court_rw2.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 11 </span><span class="caption-text">Percentage of GSS respondents with a great deal of confidence or only some confidence in the US Supreme Court, with the latent trend from the RW2 model. The shaded area on the right is the forecast.</span><a class="headerlink" href="#btl-court-rw2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Without overdispersion, the RW2 has to bend to follow every jump, so it follows the recent drop closely.
+Its forecast levels off after the drop, but the predictive interval is so wide that almost anything could happen.</p>
+<p>With overdispersion, the noise term absorbs the year-to-year jumps the series has shown in the past, so the smooth trend doesn’t have to bend as sharply.
+The trend bends gradually, so the forecast continues the decline, with a much narrower interval.</p>
+<figure class="align-default" id="btl-court-overdispersion">
+<a class="reference internal image-reference" href="_images/beyond_trend_lines_court_overdispersion.png"><img alt="_images/beyond_trend_lines_court_overdispersion.png" src="_images/beyond_trend_lines_court_overdispersion.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 12 </span><span class="caption-text">The same data, with the latent trend from the RW2 model with overdispersion.</span><a class="headerlink" href="#btl-court-overdispersion" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="age-period-and-cohort">
+<h2>Age, period and cohort<a class="headerlink" href="#age-period-and-cohort" title="Link to this heading">#</a></h2>
+<p>In general, opinions in a population can change over time for three reasons:</p>
+<ul class="simple">
+<li><p>Age effects come from stages of life, so they happen to everyone at about the same age, like losing your baby teeth.</p></li>
+<li><p>Period effects come from events and changes in the world, which affect everyone at the same time.</p></li>
+<li><p>Cohort effects are generational differences between people who were born at different times, so they had different upbringings and experiences.</p></li>
+</ul>
+<p>For acceptance of homosexuality, it’s easy to imagine a cohort effect: people born in different decades had different chances of knowing someone who was gay and out.</p>
+<p>It’s also easy to imagine a period effect: over 50 years, gay people became more visible, both in the people we know and in the media.</p>
+<p>It’s harder to imagine an age effect — it’s unlikely you change your opinion about things like this on your 30th birthday.</p>
+<p>So for this model, I assume the age effect is negligible.</p>
+</section>
+<section id="why-a-model-not-just-a-plot">
+<h2>Why a model, not just a plot<a class="headerlink" href="#why-a-model-not-just-a-plot" title="Link to this heading">#</a></h2>
+<p>Plotting the data by cohort shows why we need a model: the raw view is too noisy to read.
+A cohort is a group of people born in the same year.
+In the GSS, the cohorts run from 1900 to the early 2000s, and each is visible for only part of the time: people born in 1900 aged out of the survey in 1989, and people born in 2000 joined it when they turned 18 in 2018.</p>
+<p>If we plot the percentage who say “wrong” over time, with one line for each birth year, we get about 100 lines, and it’s a mess.
+Also, at the beginning and end of each line the samples are small, so the data are noisy.</p>
+<figure class="align-default" id="btl-cohorts-raw">
+<a class="reference internal image-reference" href="_images/beyond_trend_lines_cohorts_raw.png"><img alt="_images/beyond_trend_lines_cohorts_raw.png" src="_images/beyond_trend_lines_cohorts_raw.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 13 </span><span class="caption-text">Percentage saying wrong, by survey year, with one line for each birth year. Lighter colors are earlier cohorts.</span><a class="headerlink" href="#btl-cohorts-raw" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Grouping people by decade of birth is better.
+Each cohort is more tolerant than the one before, and within each cohort the lines go down roughly in parallel between 1990 and 2020.</p>
+<p>But grouping throws away detail, and the lines are still noisy where the samples are small — which is often where we care most, because we want to know what’s happening now, and with kids these days.</p>
+<p>Smoothing the lines with something like LOWESS makes the trends clearer, but it’s not statistically principled, and it smooths each line on its own, without taking into account what the cohorts have in common.</p>
+</section>
+<section id="the-periodcohort-model">
+<h2>The period–cohort model<a class="headerlink" href="#the-periodcohort-model" title="Link to this heading">#</a></h2>
+<p>The period–cohort model reuses the pieces of the time-series model.
+It has an effect for each cohort and an effect for each survey year, each modeled as a smooth RW2 curve.
+The two effects add on the log-odds scale, along with the same year-level noise term.
+In PyMC, it’s about ten lines of code.</p>
+<p>The fitted curves for the cohorts are smooth, and they are parallel — they can’t cross, because of the structure of the model.
+That’s an assumption, imposed on the data.</p>
+<p>What we get for that price is an interpretable model: reading down from one cohort to the next shows the cohort effect, and reading across shows the period effect acting on all cohorts in parallel.</p>
+<figure class="align-default" id="btl-cohorts-model">
+<a class="reference internal image-reference" href="_images/beyond_trend_lines_cohorts_model.png"><img alt="_images/beyond_trend_lines_cohorts_model.png" src="_images/beyond_trend_lines_cohorts_model.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 14 </span><span class="caption-text">The same data, as fitted by the period–cohort model: one curve for each birth year, labeled by decade.</span><a class="headerlink" href="#btl-cohorts-model" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>There’s one more problem to fix: we saw the earliest cohorts only when they were old, and the latest cohorts only while they are young.</p>
+<p>To correct for that, I standardize: I estimate the period effect as if every year’s survey had the same mix of birth cohorts, and the cohort effect as if every cohort had been surveyed in the same mix of years.</p>
+<p>The cohort effect is close to a straight line, declining from people born in 1900 to people born in the early 2000s: each generation has been more accepting than the last, going all the way back.</p>
+<figure class="align-default" id="btl-cohort-effect">
+<a class="reference internal image-reference" href="_images/beyond_trend_lines_cohort_effect.png"><img alt="_images/beyond_trend_lines_cohort_effect.png" src="_images/beyond_trend_lines_cohort_effect.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 15 </span><span class="caption-text">The standardized cohort effect: the percentage saying wrong by birth year, as if every cohort had been surveyed in the same mix of years. The shaded area shows the uncertainty of the estimate.</span><a class="headerlink" href="#btl-cohort-effect" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The period effect declines between 1990 and 2020, as in the time series, but it shows something the time series didn’t: during the 1980s, opinions moved in the other direction.
+In the time series, generational replacement offset that change, so the overall trend looked flat.</p>
+<p>So the change since 1990 is not just generational replacement, with older people dying and younger people joining the survey.
+People also changed their minds.</p>
+<p>The time-series model shows the total change, including the changing mix of generations, while the period effect holds that mix constant.
+So the gap between them is the part due to generational replacement, and that makes it possible to divide the total change between the two causes.
+From 1974 to 2024, the total change was about 43 percentage points.
+The model estimates that about 45% of it was due to the period effect — changing minds — and 55% to generational replacement.</p>
+<figure class="align-default" id="btl-period-vs-trend">
+<a class="reference internal image-reference" href="_images/beyond_trend_lines_period_vs_trend.png"><img alt="_images/beyond_trend_lines_period_vs_trend.png" src="_images/beyond_trend_lines_period_vs_trend.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 16 </span><span class="caption-text">The time-series model (blue), which includes the changing mix of generations, and the standardized period effect (purple), which holds the mix constant. The gap between them is the part of the change due to generational replacement.</span><a class="headerlink" href="#btl-period-vs-trend" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Other questions show other patterns.
+At the end of the talk I showed three briefly: one where all cohorts are about the same but change a lot over time (all period effect), one where cohorts differ but each line is mostly flat (all cohort effect), and one where the effects go in opposite directions, with each cohort’s line going up while the cohort effect goes down.</p>
+</section>
+<section id="the-price-of-the-model">
+<h2>The price of the model<a class="headerlink" href="#the-price-of-the-model" title="Link to this heading">#</a></h2>
+<p>The model is statistically principled, and it makes reasonable inferences at the edges of the data, where we often care most.
+It generates useful visualizations, and it separates period and cohort effects.</p>
+<p>The price is a set of assumptions: the age effect is negligible, cohort effects don’t change over time, period effects are the same for every cohort, and the two add on the log-odds scale.</p>
+<p>So it’s a tradeoff, but I think this balance of description and modeling is a good fit for the project.</p>
+</section>
+<section id="patterns-to-reuse">
+<h2>Patterns to reuse<a class="headerlink" href="#patterns-to-reuse" title="Link to this heading">#</a></h2>
+<p>The talk is about one survey question, but the techniques are general:</p>
+<ul class="simple">
+<li><p>RW2 as a prior for a smooth trend that can bend.</p></li>
+<li><p>Overdispersion as a gauge of how much to believe a jump.</p></li>
+<li><p>Additive latent effects on the log-odds scale.</p></li>
+<li><p>Standardization to split a trend into its parts.</p></li>
+</ul>
+<p>The same methods apply outside of surveys, for example to <a class="reference external" href="https://www.pymc-labs.com/blog-posts/cohort-revenue-retention#data-requirements-and-structure">customer retention</a>, as described on the PyMC Labs blog.</p>
+<p>The notebooks, which run on Colab, are <a class="reference external" href="https://allendowney.github.io/YouWouldChooseNow">here</a>, including technical appendices for the time-series model and the period–cohort model, with the PyMC implementations.</p>
+</section>
+<section id="the-book">
+<h2>The book<a class="headerlink" href="#the-book" title="Link to this heading">#</a></h2>
+<p>These models are part of the analysis for <em>You Would Choose Now</em>, with a complete draft planned for May 2027.
+You can <a class="reference external" href="https://www.allendowney.com/ywcn?from=blog-beyond-trend-lines">read the chapters as I write them on Leanpub</a>, and I post updates and excerpts on <a class="reference external" href="https://allendowney.substack.com">Substack</a>.</p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="sampling_the_cauchy.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Sampling from the Cauchy distribution in PyMC</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#would-you-choose-now">Would you choose now?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-data">The data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-ladder-of-time-series-models">A ladder of time-series models</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#age-period-and-cohort">Age, period and cohort</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-a-model-not-just-a-plot">Why a model, not just a plot</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-periodcohort-model">The period–cohort model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-price-of-the-model">The price of the model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#patterns-to-reuse">Patterns to reuse</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-book">The book</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Allen B. Downey
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

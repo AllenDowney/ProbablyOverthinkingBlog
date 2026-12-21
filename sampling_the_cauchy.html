@@ -65,6 +65,7 @@
     <script>DOCUMENTATION_OPTIONS.pagename = 'sampling_the_cauchy';</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Beyond Trend Lines: My PyData Global Talk" href="beyond_trend_lines_blog.html" />
     <link rel="prev" title="The Cauchy distribution is expensive to sample" href="cauchy_blog.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -172,6 +173,7 @@
 <li class="toctree-l1"><a class="reference internal" href="migration.html">Population Growth and Migration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cauchy_blog.html">The Cauchy distribution is expensive to sample</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Sampling from the Cauchy distribution in PyMC</a></li>
+<li class="toctree-l1"><a class="reference internal" href="beyond_trend_lines_blog.html">Beyond Trend Lines: My PyData Global Talk</a></li>
 </ul>
 
     </div>
@@ -772,7 +774,7 @@ So the case study’s tail <em>k̂</em> values are correct for the direct implem
 </div>
 </div>
 <p>The estimates are centered on the true values, so the direct implementation recovers the distribution, as it did in the case study.
-But the estimates of the 5th and 95th percentiles are spread out, and one estimate of the 5th percentile is near −9, compared to the true value, −6.3.</p>
+But the estimates of the 5th and 95th percentiles are spread out, and one estimate of the 5th percentile is near  − 9, compared to the true value,  − 6.3.</p>
 <p>Next we’ll look at three other ways to write the same distribution.</p>
 </section>
 <section id="first-alternative">
@@ -928,7 +930,7 @@ And the estimated percentiles are close to the true values.</p>
 </section>
 <section id="third-alternative">
 <h2>Third alternative<a class="headerlink" href="#third-alternative" title="Link to this heading">#</a></h2>
-<p>The third alternative uses the inverse CDF: if <em>x̃</em> is uniform on (0, 1), then</p>
+<p>The third alternative uses the inverse CDF: if <em>x̃</em> is uniform on (0,1), then</p>
 <div class="math notranslate nohighlight">
 \[x = m + s \tan\left(\pi \left(\tilde{x} - \tfrac{1}{2}\right)\right)\]</div>
 <p>is Cauchy.
@@ -1573,6 +1575,15 @@ But when the posterior does have heavy tails, the alternatives are a simple way 
         <p class="prev-next-subtitle">previous</p>
         <p class="prev-next-title">The Cauchy distribution is expensive to sample</p>
       </div>
+    </a>
+    <a class="right-next"
+       href="beyond_trend_lines_blog.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Beyond Trend Lines: My PyData Global Talk</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
     </a>
 </div>
                 </footer>
