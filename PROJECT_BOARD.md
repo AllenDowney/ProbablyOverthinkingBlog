@@ -168,7 +168,7 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 
 ## Task 6: Replicate Betancourt's "Fitting the Cauchy" in PyMC
 
-**Status:** In progress (notebook drafted and revised 2026-12-20; Allen reviewing)
+**Status:** DONE (post published 2026-12-21: [MCMC sampling from long-tailed distributions](https://www.allendowney.com/blog/2026/12/21/mcmc-sampling-from-long-tailed-distributions/); the email to Betancourt is still to send)
 
 **Context:** Replicate [Fitting The Cauchy Distribution](https://betanalpha.github.io/assets/case_studies/fitting_the_cauchy.html) (Betancourt, 2018) with PyMC and nutpie: the direct Cauchy and three reparameterizations, compared by diagnostics, quantile accuracy, ESS per second and gradient evaluations. Plan: [articles/cauchy/plan.md](articles/cauchy/plan.md).
 
@@ -179,7 +179,9 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 - [x] Settle sampler, comparison and timing choices; write them into the notebook (2026-12-20)
 - [x] Notebook `notebooks/sampling_the_cauchy.md`: all sections run; results in the plan (2026-12-20)
 - [x] Prose revised with the blog-writing skill and a reader test; summary written (2026-12-20)
-- [ ] Allen reviews; decide article or notebook
+- [x] Allen reviews; decide article or notebook: a blog post, `jb/cauchy_blog.md`, with the notebook on the jb site (2026-12-21)
+- [x] Post published on allendowney.com, 2026-12-21; notebook at https://allendowney.github.io/ProbablyOverthinkingBlog/sampling_the_cauchy.html
+- [ ] Send Betancourt the email about the replication and the two possible bugs in his code (draft ready; Allen sends)
 
 **Related:** `articles/cauchy/plan.md`
 
