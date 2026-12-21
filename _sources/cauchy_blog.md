@@ -80,7 +80,7 @@ with pm.Model() as model_2:
     x = pm.Deterministic("x", x_a * pm.math.sqrt(x_b))
 ```
 
-The third alternative applies the inverse CDF of the Cauchy distribution, $\tan(\pi(u - 1/2))$, to a uniform variable $u$.
+The third alternative applies the inverse CDF of the Cauchy distribution, $\tan(\pi(u - 1/2))$, to a uniform variable, `u`.
 
 ```python
 with pm.Model() as model_3:
@@ -89,7 +89,7 @@ with pm.Model() as model_3:
 ```
 
 The alternatives have more parameters, or more computation per step, but they are easier to sample.
-PyMC samples positive parameters like `x_b` on a log scale, and uniform parameters like $u$ on a logit scale, and on those scales the distributions of the parameters have light tails, so the trajectories can be short.
+PyMC samples positive parameters like `x_b` on a log scale, and uniform parameters like `u` on a logit scale, and on those scales the distributions of the parameters have light tails, so the trajectories can be short.
 
 So the question is whether the improved sampling makes up for the additional variables and arithmetic.
 

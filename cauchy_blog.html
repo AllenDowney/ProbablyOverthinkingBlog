@@ -409,14 +409,14 @@ This is equivalent to the first alternative, but Betancourt argues that a multip
     <span class="n">x</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">x_a</span> <span class="o">*</span> <span class="n">pm</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">x_b</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>The third alternative applies the inverse CDF of the Cauchy distribution, tan (<em>π</em>(<em>u</em> − 1/2)), to a uniform variable <em>u</em>.</p>
+<p>The third alternative applies the inverse CDF of the Cauchy distribution, tan (<em>π</em>(<em>u</em> − 1/2)), to a uniform variable, <code class="docutils literal notranslate"><span class="pre">u</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span> <span class="k">as</span> <span class="n">model_3</span><span class="p">:</span>
     <span class="n">u</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Uniform</span><span class="p">(</span><span class="s2">"u"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">pm</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">tan</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">u</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)))</span>
 </pre></div>
 </div>
 <p>The alternatives have more parameters, or more computation per step, but they are easier to sample.
-PyMC samples positive parameters like <code class="docutils literal notranslate"><span class="pre">x_b</span></code> on a log scale, and uniform parameters like <em>u</em> on a logit scale, and on those scales the distributions of the parameters have light tails, so the trajectories can be short.</p>
+PyMC samples positive parameters like <code class="docutils literal notranslate"><span class="pre">x_b</span></code> on a log scale, and uniform parameters like <code class="docutils literal notranslate"><span class="pre">u</span></code> on a logit scale, and on those scales the distributions of the parameters have light tails, so the trajectories can be short.</p>
 <p>So the question is whether the improved sampling makes up for the additional variables and arithmetic.</p>
 </section>
 <section id="results">
