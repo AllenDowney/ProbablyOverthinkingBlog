@@ -48,6 +48,7 @@ Report the method I ended up with, not how I got there, and not how carefully I 
 - American spelling. Numbers in the text match the outputs; check each one against the notebook before handing over a draft.
 - Credit and link the work being discussed. For a replication, state the source's license and what was reused.
 - When a post says where to buy one of Allen's books, follow the affiliate-link rule in his global instructions. To find earlier posts to link, use the related-articles skill.
+- Posts go to WordPress or Substack by copy and paste, so keep math to a minimum and make what remains paste as plain HTML: see the user-level blog-math skill. Notebooks can use any math.
 
 ## Process
 
