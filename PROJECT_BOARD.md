@@ -189,7 +189,7 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 
 ## Task 7: Blog post about the PyData Global 2026 talk, "Beyond Trend Lines"
 
-**Status:** In progress (on the jb site 2026-12-21; not yet on allendowney.com)
+**Status:** DONE (post published 2026-12-22: [Beyond Trend Lines: My PyData Global Talk](https://www.allendowney.com/blog/2026/12/22/beyond-trend-lines-my-pydata-global-talk/))
 
 **Context:** A post summarizing the talk "Beyond Trend Lines: Bayesian Period–Cohort Models with PyMC" (PyData Global, 2026-12-10; [video](https://www.youtube.com/watch?v=vgaNKgPcYFI)), started from the AllenDowneyCom thread. The draft was revised against the YouTube transcript (`articles/beyond_trend_lines/transcript.txt`). Figures come from the talk's slides (`~/YouWouldChooseNow/talks/pymc_labs_2026_08/images/`). The models and notebooks are in `~/YouWouldChooseNow` (Task 3 on that board is the talk itself).
 
@@ -203,7 +203,7 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 - [x] `make site`, `make serve` and `make deploy` added to the Makefile; `jb/build.sh` runs `make deploy` (2026-12-21)
 - [x] Decomposition confirmed by Allen: 43 points from 1974 to 2024; 45% period, 55% cohort (2026-12-22)
 - [x] Draft created on allendowney.com/blog from the Markdown, post 2055 (backup first; figures uploaded as media 2048–2054 with alt text; tags and SEO description set) (2026-12-22)
-- [ ] Allen reviews the draft in the editor and publishes it (and on Substack, if wanted)
+- [x] Allen revised the draft in the editor and published it, 2026-12-22
 
 **Related:** `articles/beyond_trend_lines/transcript.txt`, `~/YouWouldChooseNow/talks/pydata_global_2026/`
 
