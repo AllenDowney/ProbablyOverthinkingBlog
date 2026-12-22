@@ -10,3 +10,4 @@ parts:
   - file: migration
   - file: cauchy_blog
   - file: sampling_the_cauchy
+  - file: beyond_trend_lines_blog

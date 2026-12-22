@@ -186,3 +186,24 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 **Related:** `articles/cauchy/plan.md`
 
 ---
+
+## Task 7: Blog post about the PyData Global 2026 talk, "Beyond Trend Lines"
+
+**Status:** In progress (on the jb site 2026-12-21; not yet on allendowney.com)
+
+**Context:** A post summarizing the talk "Beyond Trend Lines: Bayesian Period–Cohort Models with PyMC" (PyData Global, 2026-12-10; [video](https://www.youtube.com/watch?v=vgaNKgPcYFI)), started from the AllenDowneyCom thread. The draft was revised against the YouTube transcript (`articles/beyond_trend_lines/transcript.txt`). Figures come from the talk's slides (`~/YouWouldChooseNow/talks/pymc_labs_2026_08/images/`). The models and notebooks are in `~/YouWouldChooseNow` (Task 3 on that board is the talk itself).
+
+**Checklist:**
+
+- [x] Transcript cleaned of YouTube page text and fixed for transcription errors (2026-12-21)
+- [x] Draft revised against the transcript, with a reader test (2026-12-21)
+- [x] Seven figures from the slides, with captions (2026-12-21)
+- [x] Abstract from the conference site; link to the PyMC Labs customer retention post (2026-12-21)
+- [x] Allen's revisions; post at `jb/beyond_trend_lines_blog.md`, deployed to https://allendowney.github.io/ProbablyOverthinkingBlog/beyond_trend_lines_blog.html (2026-12-21)
+- [x] `make site`, `make serve` and `make deploy` added to the Makefile; `jb/build.sh` runs `make deploy` (2026-12-21)
+- [ ] Confirm the decomposition (43 points from 1974 to 2024; 45% period, 55% cohort) against the period–cohort notebook in YouWouldChooseNow, which has no saved outputs; the figure subtitle shows the same 45/55 split
+- [ ] Publish on allendowney.com (and Substack, if wanted)
+
+**Related:** `articles/beyond_trend_lines/transcript.txt`, `~/YouWouldChooseNow/talks/pydata_global_2026/`
+
+---

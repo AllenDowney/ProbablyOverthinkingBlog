@@ -17,4 +17,6 @@ This site contains articles and analysis from the
 
 **[The Cauchy distribution is expensive to sample](cauchy_blog.md)** — A replication of Betancourt's case study with PyMC and nutpie, with the [complete notebook](sampling_the_cauchy.ipynb).
 
+**[Beyond Trend Lines: My PyData Global Talk](beyond_trend_lines_blog.md)** — Bayesian period–cohort models in PyMC: did people change their minds, or did generations replace each other?
+
 Analysis notebooks live in the [GitHub repository](https://github.com/AllenDowney/ProbablyOverthinkingBlog).

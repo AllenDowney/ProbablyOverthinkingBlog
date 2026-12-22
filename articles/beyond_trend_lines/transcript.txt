@@ -1,0 +1,247 @@
+0:06 Hello. Hello.
+0:09 Just opened it up a little early so we can get folks uh settled in here. Um
+0:16 I am going to go ahead and introduce our speaker. So again, welcome to PyData
+0:23 Global Day Two. We are excited to have you back with us today. Feel free to use that chat to connect with your fellow
+0:30 attendees and if you have questions go ahead and pop them in the Q&A and um we'll address them at the end of the session. We'll have about a five-minute
+0:37 Q&A. So um it is now my absolute pleasure to introduce Allen Downey and they will be presenting beyond trend
+0:44 lines Bayesian model, I'm sorry, Bayesian period cohort models with PyMC and that's an exciting session we've been
+0:52 looking forward to. So let's give a warm virtual welcome to Allen Thank you. Thanks very much for the
+0:59 introduction and thank you all for coming to this session. I hope it'll be a good one. I'm going to share my screen so you can see my slides.
+1:21 Good. I hope you're seeing those. Uh again the title is beyond trend lines and using these Bayesian period cohort
+1:28 models to uh look at how things change over time and how they change with respect to generational cohorts. Uh I'm
+1:35 Allen Downey. I am a professor emeritus at Olin College and also a principal data scientist at PyMC Labs. I have a
+1:44 link here the TinyURL dow26pdg for PyData Global. uh that that is
+1:52 my slides. So if you want to follow along and uh also on the resources page there's a link to those slides and then
+1:59 from the slides there are some links to resources that you might be interested in.
+2:05 What I'm talking about today is a project that was inspired by Barack Obama who gave a speech in 2016 at a
+2:12 commencement address at Howard University. Here's part of what he said.
+2:17 He said, "If you had to choose one moment in history in which you could be born, and you didn't know ahead of time who you were going to be, what
+2:25 nationality, what gender, what race, whether you'd be rich or poor, gay or straight, what faith you'd be born into,
+2:32 you wouldn't choose a 100 years ago, you wouldn't choose the 50s, the 60s, or the 70s. You'd choose right now." When I
+2:40 read that, my first thought was, "Well, there's the title of my book." Because here's what I was thinking about. This is the book that I'm working on right
+2:49 now is called You Would Choose Now: Measuring America's Progress Toward Fairness and Tolerance.
+2:56 And I wanted to make sense of this question. Would you choose now? What are you know what are the choices and how would you choose? And in particular, I'm
+3:04 focusing on public opinion surveys that reflect tolerance and fairness.
+3:08 tolerance of people different from yourself and the idea that everyone should be treated equally and fair and fairness in in that sense and then how
+3:17 those public opinions are reflected in the law and how civil rights for example have changed over time.
+3:26 I'm using data from the general social survey and a number of other uh resources as well but this is the primary one and the examples that I'm
+3:34 going to talk about today are from the general social survey. The particular example we'll look at is related to
+3:41 sexual orientation and it's this question. This is the exact text of the question that respondents in the survey were asked. It said, "What about sexual
+3:50 relations between two adults of the same sex? Do you think it is always wrong, almost always wrong, wrong only sometimes, or not wrong at all?" And if
+3:59 that question sounds like it's kind of leaning heavily on the wrong side, one thing to remember is that this question was written in the 1970s but carried
+4:09 forward. They try not to change the text of the questions because that changes the responses. Um so the survey is a
+4:17 representative sample of adults in the US. It has run from 1973 to 2024 either
+4:24 every year or every other year. It's a different group of respondents during each iteration of the survey for a grand
+4:31 total of almost 45,000 respondents who have answered that question that we were just looking at. So huge amount of data
+4:39 and a pretty wide span of time. I think we're up to about 50 years. As a quick look at the data, here's just a raw
+4:48 estimate of the fraction of people who when they were asked this question, what about sexual relations between two
+4:55 adults of the same sex? Chose one of the wrong answers to any of the degrees that were offered. They these are the people
+5:03 who did not choose the not wrong at all response. And a couple of patterns that you can see off the top through the
+5:11 1980s and 90s. This the left part of this curve the percentages were above 80% who were saying that homosexuality
+5:20 was wrong and it was mostly unchanged during about two decades. It started to drop off pretty steeply starting in the
+5:28 1990s and continuing into the 2020s to the point where in 2022 it was below
+5:36 40%. meaning that about uh 30% were saying that it it's uh still some flavor
+5:43 of wrong and and about 70% um not wrong at all. One data point that's very
+5:50 interesting at the end is in 2024 it looks like there was a reversal. One of the things that we'll do with this data is think about how we should interpret
+5:59 what seems like a departure from the trend. We're going to do that using two models.
+6:05 I'm going to start with a simple time series and then I'll introduce the age period cohort analysis that's in the title of this talk. So we'll get there
+6:14 but we're going to start with time series models and in particular a progression of models starting with logistic regression which I think is
+6:22 probably familiar to this audience and then looking at increasingly different models to see if how well we
+6:30 can fit this data and how well we can interpret the results of the model.
+6:35 So logistic regression is based on the assumption that the log odds of any particular response to this question are going to follow a linear trend in time.
+6:45 So it's a two parameter model. Alpha is the intercept. Beta is the slope of that trend line. And then to convert from log
+6:52 odds to probabilities, we're using this inverse logit function. Uh that's it.
+6:57 That's logistic regression. And if we fit that curve to the data, this is the result. The blue line there is the in
+7:04 the uh estimated latent trend the the probability of giving this particular response to the question. Uh there's an
+7:13 error bound around that which is you know barely visible here because we have so much data that the error bounds are very tight. And then we can see the
+7:21 actual data. These are the same weighted percentages that we saw in the previous figure. And we can see that the model
+7:28 fits the data. Okay. But it's the model is based on strong assumptions about how
+7:36 things change over time and it's clear that there are things happening in the world here that are not captured by the model. So logistic regression at least a
+7:45 simple linear form might not fit the data very well. The strength is that the results are interpretable. we can
+7:51 interpret the fitted slope as a rate of change and if we make a prediction we can extrapolate out the average trend into the future.
+8:02 So those are the pros and cons of logistic regression. I'm going to go to the opposite extreme now which is a nonparametric model that is a random
+8:11 walk a simple uh first order random walk where we're going to generate the delta here is a sequence of values from a
+8:20 Gaussian distribution with zero mean. So this is an unbiased random walk and a given sigma which is one of the things that we're going to estimate from the
+8:28 data. We're going to take that series of random values and use cumulative sum to integrate it to be a random walk. So
+8:36 what this means is that each step from one value to the next is a Gaussian random value. Um and then we're going to
+8:43 add in this intercept alpha which you can think of as the starting point of the sequence and then apply again the
+8:50 inverse logit function to get from log odds to probabilities.
+8:55 So when I said this is the opposite end of the spectrum, what I mean is that the random walk makes very few assumptions
+9:02 about what's going on. It basically just fits the data. It is a connect the dots kind of model. And as a result, the
+9:10 uncertainty is substantially wider because this model admits the possibility that there could be very
+9:16 random variation from one point to the next. And then when we make a prediction out into the future, you can see on the
+9:23 right hand side that it basically just takes the last value and holds it constant out into the future. So the
+9:31 first order random walk doesn't have any momentum if you think of it that way. It doesn't have an implied slope. So that
+9:38 when you make a prediction, you just hold the current value constant.
+9:43 So the advantage of the random walk is that you're making almost no assumptions at all. But the result is that you get a model that's really mostly descriptive.
+9:52 You are just connecting the dots.
+9:56 So I want to take one more step in this in this progression in this random walk through models to a second order random walk which is the same idea. I'm going
+10:05 to generate a series of deltas and those are going to be my random step from one sequence to the next. I'm going to use cumulative sum again but now I'm going
+10:13 to do it twice. So I'm integrating the sequence twice and adding in this v0 which is kind of like an initial
+10:20 velocity or you can think of it as the uh the slope of the first two data points. The rest of the structure of the
+10:29 model is pretty much the same. That's a second order random walk. And here's what it looks like when we fit the data.
+10:36 So this is a much smoother curve. Both the fitted curve and the uh error bounds
+10:43 are much smoother in part because the structure of the model is imposing uh you know small changes in step size from
+10:52 one to the next and small changes in slope. Also when we extrapolate that prediction on the right hand side the
+11:00 extrapolation goes out into the future and uh continues whatever the last estimated trend point was.
+11:10 So the second order random walk I'm kind of partial to this this this model. Um it's not super widely used but I think
+11:19 it's a good balance of modeling and description. It is non-parametric. So it does have the ability to fit things that
+11:27 are nonlinear or you know whatever the reality is that's happening in the world. Um but it's going beyond just a description of the data because it
+11:35 assumes that trends continue until there is enough evidence otherwise. So it's imposing a principled smoothness
+11:43 constraint on the fitted curve. And as a result, it also makes more useful predictions out into the future compared to a first order random walk.
+11:55 In this particular application though, there's a funny phenomenon which is the responses that we get to survey questions
+12:03 jump around from one year to the next more than seems plausible. And what I mean by that is fundamental beliefs
+12:11 probably don't change a lot. People don't radically change their views.
+12:16 However, they might change their answer to a question depending on what's on their minds and what has been in the
+12:23 media lately. So, here's my conjecture, which is that there's fundamental belief that changes slowly, and I'm going to
+12:31 use that second order random walk to model that. But then the answer that people give to any particular question
+12:38 depends on current events like short-term period effects like what's in the news.
+12:45 So I'm going to add one more term to this model which is this epsilon. And this is yet another sequence of random
+12:53 Gaussian values except that this isn't getting integrated at all. It doesn't get smoothed at all. So now the I have
+13:01 these two terms and one of them is the smooth second order random walk and the other one is this noisy term that has the ability to soak up this random variation from one year to the next.
+13:12 Here's what that looks like when we fit it. Now, this is not wildly different from what we saw before, but it has
+13:20 relaxed just a little bit. That extra epsilon term, which I'm going to call overdispersion because it allows the
+13:27 variation from year to year to be more dispersed than it would otherwise. It gives me a little bit more flexibility
+13:35 to not have to connect all the dots. Um, and as a result, the error bounds are just a little bit wider. I'm going to
+13:43 give you a side-by-side comparison in just a minute. But the nice thing about this overdispersion term is that we're not
+13:51 working so hard to try to fit every point of the data and we can be a little bit more skeptical of a short-term reversal.
+14:01 It's a little bit of a funny model because we have two things that are both explaining variation over time. So in
+14:10 some sense they compete with each other and it's not obvious that this would be an identifiable model. Meaning it's not
+14:17 clear that the data would inform us how much it should allocate to the random walk and how much to this overdispersion term.
+14:27 But it turns out there is a sensible way for the data to inform this this allocation of of weight. And
+14:35 it helps us answer this question, which is when we see something like this, a a a short-term departure, particularly
+14:43 when it appears in the last data point in the sequence, what do we think the next point is going to be? Are we going to revert to the
+14:50 long-term trend, or is this the beginning of a reversal that's going to continue? And one way to answer that
+14:58 question is to look back at the data and see how much variability we have seen in the past because if we've not seen very
+15:05 much volatility in the past that suggests that we should take this new deviation from the trend pretty
+15:12 seriously. If we have seen a lot of volatility then we might attribute it to oh well you know we've seen things go up
+15:19 and down in the past so you know maybe we shouldn't take this last data point too seriously.
+15:27 In the example that we've been looking at so far, the volatility in the past is quite low. So the model takes that last
+15:35 data point seriously and the overdispersion actually doesn't have much effect. So here's the side by side.
+15:42 Here's what it looked like without the overdispersion term. So this is just the second order random walk. Here's what it looks like with overd
+15:50 dispersion. And again, just to pop back and forth. So this is without. And you can see that it's taking that last data
+15:57 point quite seriously. And so the extrapolated slope is steep. And now with overdispersion, we get a little
+16:05 bit more skepticism. That extrapolated slope is a little bit less steep, but not wildly different again because the
+16:14 past volatility was low. So we're taking that last data point seriously.
+16:20 Let me contrast that. I found another example where past volatility is high.
+16:25 This is do you have confidence in the US Supreme Court. This is the people who report that they do have confidence either a great deal or some confidence.
+16:35 And it's it has historically been quite high. It has started to drop off since about 2020. And if you're familiar with things happening in the United States,
+16:44 you know why. Um but this is the raw second order random walk fitting the data and it takes the recent drop quite
+16:53 seriously and it also notice that the the predictive interval here is super wide.
+17:00 This model is basically saying that anything could happen in the future. Now here's what happens when we add that overdispersion term. First of all it's
+17:09 looking at the past and saying look things have gone up and down before. So just because things have started to
+17:16 change recently doesn't necessarily mean they will continue. So this tries less hard to fit all the data takes
+17:23 short-term variation less seriously and as a result the predictions are less steep but also less certain because this
+17:31 sorry more certain it's narrower. So again this is without overdispersion the model says anything could happen and
+17:39 with it it's making a much narrower uh forecast for the future.
+17:46 So I'm partly recapitulating how I went through the process of developing these models because this second order random
+17:54 walk turns out to be useful also for the second part of this talk which is age period cohort analysis.
+18:02 Now in general when we see something like public opinion changing over time there are three reasons that that will happen. Um age period and cohort
+18:11 effects. So age is typically something like biological something that pertains to your stage in life. So that the same
+18:21 effect will tend to happen to everybody at a particular age. So for example you will lose your baby teeth at predictable
+18:29 stages of life. Um a period effect is something that happens in the world that has a similar effect on everyone at the
+18:38 same time. So major events, major changes in the world. And then the third are cohort effects that are generational
+18:46 differences. They are differences between people because they were born at different times and they had different upbringings and different experiences
+18:54 that all happened to them uh at the same point in their in their uh upbringing.
+19:01 So in this example, acceptance of homosexuality, we can imagine what a cohort effect might look like, which is
+19:08 people who were born at different times have different upbringings and in particular probably a different
+19:15 probability of having a friend who is out who is gay and out, you know, having a friend who is gay and knowing it. Um,
+19:23 and that's going to be different for different generations. So that's one likely kind of cohort effect. A likely kind of period effect is the visibility
+19:32 of gay people uh how out they are and again your likelihood of knowing someone who's gay and also the depiction of gay people in the media and that has changed
+19:41 very much over the last you know the 50 years that we're looking at those things have changed so we can imagine a big period effect. It's less obvious that
+19:50 there's an age effect here like on your 30th birthday you it's unlikely that you change your opinions about things like
+19:58 this. It's conceivable that at different stages of life you might, but in general, I think it's a little easier to imagine period and cohort effects here.
+20:08 A little bit harder to think about what an age effect might look like. So, at least as a first pass, I'm going to assume that the age effect is negligible
+20:16 and think just in terms of the period and cohort pieces.
+20:22 So, let's first see what the data look like and then think about how we're going to model the data. uh if we have
+20:29 one cell for each cohort and what I mean by cohort is a group of people who were born in the same year and we're going to
+20:36 follow them over time. So here's what that looks like. The uh y-axis here is the birth cohorts between 1900 and 2000.
+20:46 So people born in 2000 or people who are about 26 years old now. Um, and then across the x-axis is the time of the
+20:54 survey starting in the 70s and up till 2024, which is our most recent data. And then the color here is proportional to
+21:03 the percent saying that homosexuality is wrong. So the uh yellow color in the upper left is a high proportion and the
+21:11 dark color in the lower right is a low proportion saying that it's wrong. Uh and this goes in the direction that you might expect which is that younger
+21:20 people who are interviewed more recently more often will say nothing wrong with homosexuality.
+21:29 Okay. So this is generally the shape of things that we see for this kind of repeated observational study. In the top
+21:37 left, we have the earliest cohort being followed up until, in this case, the people who are born in 1900 hit the age
+21:46 cap in 1989. So, uh, in some sense, they age out of the survey. And then down in the lower right, we have people who were
+21:54 born in 2000. They join the survey as adults. So, everyone in the survey is an adult. Uh, when they turn 18 in 2018, we see them in the lower right hand corner.
+22:05 So this is a general feature of this kind of observational study, which is this rhombus of visibility over time.
+22:15 So here's one way that we can look at what's going on, which is to plot the observed proportion for each cohort over
+22:22 time. Here's what that looks like. Now on the x-axis, I have the survey year again from the 1970s to 2024. The
+22:31 vertical axis here is the percent of people who say that homosexuality is wrong. And now I've got one line for
+22:39 every birth cohort. So I have about a hundred lines here for 100 different birth years. Um this is you know a raw
+22:48 look at the data but it's a bit of a mess. So we're going to have to think about first of all too many lines and second uh at the beginning and end
+22:56 points of the lines we tend to have a very small sample size. And so we see uh you know departures from long-term trends.
+23:05 So one approach to this is to group people by decade. So instead of one line for every year of birth, we'll have one line for every decade of birth. And this
+23:14 is better. So you can see the labels on the lines. I have um a line for each decade starting with um the u
+23:23 um 1900's group that you can see. Now they overlap quite a lot. So this is a little hard to follow but we are
+23:31 starting to see what's going on which is that each cohort is more tolerant than the previous one. Uh you can see that by comparing the lines from top to bottom
+23:40 and then reading across we can see that within each cohort there was almost a parallel descending line between roughly 1990 and 2020.
+23:53 So we're getting a, you know, partial view of the data here, but it's still pretty noisy, especially when the sample size is small. And this is challenging
+24:02 because the thing we often care about is exactly where the small data where the samples are small, which is the last data point. So we can talk about what's
+24:11 happening right now and the most recent cohorts because we always want to know what's happening with kids these days.
+24:19 So we want the model to maintain the precision of the data. So no grouping by decade and to make principled statistical inference. So we can't just
+24:28 smooth with kind of arbitrary smoothers like LOWESS.
+24:32 So here's what that looks like. We're going to have a cohort effect and a period effect that are both second order random walks. So this is coming from the
+24:41 previous model. We have a cohort effect that is a latent propensity for each cohort and a period effect which is the
+24:50 latent propensity for each point in time and then we're going to add them together. So it's an additive model with
+24:57 these two effects and then also the same epsilon that we had before for this overdispersion term.
+25:05 So that's the model and what this does is it imposes some structure on the lines that we fit to the data. So
+25:12 instead of this bit of messiness, we have this. We have smooth curves because they're based on random the second order
+25:21 random walk and they tend to be parallel lines. They can't cross because of the structure of the model. Now that's an
+25:28 imposition. We are making this assumption and imposing it on the model.
+25:33 But the benefit that we get for paying that price is that we have a more interpretable model. And in particular,
+25:40 if we read down from one line to the next, one cohort line to the next, we can read off the cohort effect. And if
+25:47 we read across, we can see what the period effect is that is acting on each cohort in parallel.
+25:56 So this is a nice interpretable view.
+25:59 It has one small problem that we have to fix, which is that there is some bias built in, which is that we the earliest cohorts, those people who were born in
+26:07 the 1900s, we only saw them when they were old. And for the latest cohorts, we we have only seen them so far while
+26:14 they're young. So, we have to do some standardization to correct for that bias. We're going to do that, but we're
+26:22 going to estimate the period effect as if we could hold the cohort mix constant. and we'll estimate the cohort effect as if we could hold the period
+26:31 mix constant. And so now we get these two lines that are the the separate effects. So here's just the cohort
+26:38 effect and it's a pretty straight line from on the left people who were born in 1900 to the right people who were born
+26:47 in 2000s. It has been going down which means which is to say that people have been progressively more tolerant of homosexuality. basically going all the way back to people born in the 1900s.
+27:01 And if we pull out just the period effect, what we can see is what we saw before, which is it declines between 1900 and 2000, but now we can see that
+27:10 it was actually increasing during the 80s. Uh that was less apparent when we were just looking at the time series.
+27:20 What this means is that those changes since 1900 are not just generational replacement, not just old people dying
+27:28 and young people coming in and joining joining the survey. It is also that people are changing their minds over time. So the last piece we can do here
+27:36 is if we compare the original time series with that estimated period effect, we can see the gap between these
+27:45 two is the cohort effect. the effect of generational replacement.
+27:52 And now we can estimate how much of the total change we can attribute to those two causes. So the total change between
+28:00 1974 and 2024 was about 43 percentage points. And we estimate that about 45%
+28:08 of that was due to the period effect and the other 55 is due to the cohort effect.
+28:16 I'll show you just two other examples.
+28:18 quickly. And I'm running a little late, so I'll go through these uh quickly.
+28:22 Here's an example where it is all period effect. So all of the cohorts are pretty much the same. They're on top of each other, but they're changing quite a lot over time.
+28:33 And here's an example where it's all period effect. Uh sorry, other way around. It's all cohort effect. There's a difference between cohorts, but the
+28:41 line in each cohort is mostly flat. A little bit of up and down.
+28:47 And finally, here's one where they go in opposite directions. The individual lines tend to go up, but the cohort
+28:54 effect is going down. So, I went through that quickly, but if you get a chance to look at the slides, you can um look at
+29:01 it at your leisure. Just to wrap up, uh this model, I think, is statistically principled. It makes reasonable
+29:09 inferences at the extremes, which is often where we're really focused. It generates these nice visualizations and
+29:16 then we can do this decomposition of the period and cohort effects. We do have to pay a price which is it is based on
+29:23 these assumptions that the cohort doesn't vary in time and the period doesn't vary across cohorts and that their effect is additive.
+29:33 I think it's a good choice for the project that I'm working on. There are some reusable patterns here that might
+29:40 be useful for your projects. in particular this kind of latent effect model. Random walk 2, the second order
+29:47 random walk I think is a general useful model. And then age period cohort is if it's not already in your toolkit, it's
+29:56 something that you might want to add. I have some technical appendices if you want to look into the details of these models and in particular how they're implemented in PyMC.
+30:07 There's another example here where there's a link to the slides of applying the same methods in the context of the
+30:14 retention of customers and a similar analysis for business applications.
+30:20 And then I will stop there and I think we might have just a minute for questions and a couple of links here to other resources.
+30:28 Yeah, thanks so much Allen that was really great. Um, we do have uh one question here in the chat from Neil.
+30:35 Fantastic talk. For the final time point, can we say test whether the period effect reversal increases larger than the cohort effect decrease?
+30:46 Yes. So if if I understood the question, it's asking about that last data point where we see the deviation from the long-term trend
+30:55 and we're trying to attribute how much of it might be a a it actually could be three things there. It could be the cohort, could be the period effect, or
+31:03 we might attribute it to the overdispersion term and say that, you know, it's just something that was in the air when the question was asked. Um, and so
+31:12 I mean, the short answer is yes. That's what the model is doing here is trying to uh estimate exactly how much to attribute to those three buckets.
+31:20 Sure. Thanks. All right, folks. It's the top of the half hour. I don't know how to say that, but it's 11:30. Um, one
+31:29 more real quick here. Uh, thanks for the great talk. Would it be of interest and possible to look at all answers separately rather than collapsing into a binary response?
+31:39 Yes. And I've done a version of that too where the outcome is an ordinal uh variable and so you can do ordinal
+31:47 regression instead of the logistic regression that I was doing here.
+31:52 Great. If you fit the model on subsets of the data, do you still predict an overall decline? I saw some points where
+32:00 the trend briefly reversed. I think yes. Um I'm not sure what you mean by subsets. I have done subgroup analysis
+32:09 which is often, you know, interesting. I do breakdowns by gender and race and some other uh categories and you
+32:16 definitely do see cases there where the trends might be going in different directions for different groups. Um so yeah, lots of interesting results from from subgroups.
+32:26 Awesome. That is all the time we have right now folks. Um we're going to turn it over to you can go on to Discord to talk more. You can go into the lounge to
+32:35 have discussions with your fellow uh participants. Thanks so much Allen and thank you everyone for coming and listening to this great lecture.
+32:43 Thank you all. Bye-bye. Goodbye.
