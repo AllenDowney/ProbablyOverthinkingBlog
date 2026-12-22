@@ -201,8 +201,9 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 - [x] Abstract from the conference site; link to the PyMC Labs customer retention post (2026-12-21)
 - [x] Allen's revisions; post at `jb/beyond_trend_lines_blog.md`, deployed to https://allendowney.github.io/ProbablyOverthinkingBlog/beyond_trend_lines_blog.html (2026-12-21)
 - [x] `make site`, `make serve` and `make deploy` added to the Makefile; `jb/build.sh` runs `make deploy` (2026-12-21)
-- [ ] Confirm the decomposition (43 points from 1974 to 2024; 45% period, 55% cohort) against the period–cohort notebook in YouWouldChooseNow, which has no saved outputs; the figure subtitle shows the same 45/55 split
-- [ ] Publish on allendowney.com (and Substack, if wanted)
+- [x] Decomposition confirmed by Allen: 43 points from 1974 to 2024; 45% period, 55% cohort (2026-12-22)
+- [x] Draft created on allendowney.com/blog from the Markdown, post 2055 (backup first; figures uploaded as media 2048–2054 with alt text; tags and SEO description set) (2026-12-22)
+- [ ] Allen reviews the draft in the editor and publishes it (and on Substack, if wanted)
 
 **Related:** `articles/beyond_trend_lines/transcript.txt`, `~/YouWouldChooseNow/talks/pydata_global_2026/`
 
