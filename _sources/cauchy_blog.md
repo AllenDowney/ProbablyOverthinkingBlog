@@ -173,6 +173,7 @@ The notebook shows how to do it for a half-Cauchy prior.
 The [notebook](https://allendowney.github.io/ProbablyOverthinkingBlog/sampling_the_cauchy.html) also includes:
 
 * Definitions of the diagnostics, including a diagnostic for heavy tails that Betancourt developed for the case study.
+  Since then, he has updated the code and the recommended practices; the notebook uses the current version of this diagnostic, from his [mcmc_diagnostics](https://github.com/betanalpha/mcmc_diagnostics) repository, without a step that drops some values before fitting.
 
 * Plots of the geometry of each alternative, which show why they are easier to sample.
 

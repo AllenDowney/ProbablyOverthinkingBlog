@@ -173,6 +173,8 @@
 <li class="toctree-l1"><a class="reference internal" href="migration.html">Population Growth and Migration</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">The Cauchy distribution is expensive to sample</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling_the_cauchy.html">Sampling from the Cauchy distribution in PyMC</a></li>
+<li class="toctree-l1"><a class="reference internal" href="beyond_trend_lines_blog.html">Beyond Trend Lines: My PyData Global Talk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="extinction_blog.html">When did the dodo go extinct?</a></li>
 </ul>
 
     </div>
@@ -489,7 +491,8 @@ The notebook shows how to do it for a half-Cauchy prior.</p>
 <h2>More in the notebook<a class="headerlink" href="#more-in-the-notebook" title="Link to this heading">#</a></h2>
 <p>The <a class="reference external" href="https://allendowney.github.io/ProbablyOverthinkingBlog/sampling_the_cauchy.html">notebook</a> also includes:</p>
 <ul class="simple">
-<li><p>Definitions of the diagnostics, including a diagnostic for heavy tails that Betancourt developed for the case study.</p></li>
+<li><p>Definitions of the diagnostics, including a diagnostic for heavy tails that Betancourt developed for the case study.
+Since then, he has updated the code and the recommended practices; the notebook uses the current version of this diagnostic, from his <a class="reference external" href="https://github.com/betanalpha/mcmc_diagnostics">mcmc_diagnostics</a> repository, without a step that drops some values before fitting.</p></li>
 <li><p>Plots of the geometry of each alternative, which show why they are easier to sample.</p></li>
 <li><p>The same comparison for the half-Cauchy distribution.</p></li>
 <li><p>Two small problems in the original code, which don’t change the conclusions of the case study.</p></li>

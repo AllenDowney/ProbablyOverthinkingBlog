@@ -174,6 +174,7 @@
 <li class="toctree-l1"><a class="reference internal" href="cauchy_blog.html">The Cauchy distribution is expensive to sample</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Sampling from the Cauchy distribution in PyMC</a></li>
 <li class="toctree-l1"><a class="reference internal" href="beyond_trend_lines_blog.html">Beyond Trend Lines: My PyData Global Talk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="extinction_blog.html">When did the dodo go extinct?</a></li>
 </ul>
 
     </div>
@@ -365,7 +366,7 @@ He then shows three other ways to write the same distribution, which are much ea
 <p>This notebook replicates the case study with PyMC and the <a class="reference external" href="https://github.com/pymc-devs/nutpie">nutpie</a> sampler, to see whether his results hold up with a different sampler, eight years later.
 It is written for readers who know PyMC and the basics of MCMC; I define the diagnostics as they come up.</p>
 <p>Betancourt’s code is under the BSD 3-clause license and his text is under CC BY-NC 4.0 (<a class="reference external" href="https://github.com/betanalpha/knitr_case_studies/blob/master/fitting_the_cauchy/license.txt">license</a>).
-The code here is a new implementation in Python, except for the function that computes his diagnostic for heavy tails, which is a port of <code class="docutils literal notranslate"><span class="pre">khat</span></code> from his <a class="reference external" href="https://github.com/betanalpha/knitr_case_studies/blob/master/fitting_the_cauchy/stan_utility.R"><code class="docutils literal notranslate"><span class="pre">stan_utility.R</span></code></a>.</p>
+The code here is a new implementation in Python, except for the function that computes his diagnostic for heavy tails, which is a port of <code class="docutils literal notranslate"><span class="pre">compute_xi_hat</span></code> from his current diagnostic code, <a class="reference external" href="https://github.com/betanalpha/mcmc_diagnostics">mcmc_diagnostics</a>, also under the BSD 3-clause license.</p>
 <p><a class="reference external" href="https://colab.research.google.com/github/AllenDowney/ProbablyOverthinkingBlog/blob/main/notebooks/sampling_the_cauchy.ipynb">Click here to run this notebook on Colab</a></p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -587,65 +588,61 @@ The function also takes a seed, which I’ll use later to run some of the models
 <li><p>Split R-hat above 1.1, which suggests the chains have not mixed. It compares the variance within chains with the variance between them, after splitting each chain in half.</p></li>
 </ul>
 <p>ESS and R-hat assume that the distribution has a finite mean and variance, which the Cauchy does not.
-So Betancourt added a diagnostic of his own for heavy tails, the tail <em>k̂</em>.
-It splits the draws of a parameter at the median and fits a generalized Pareto distribution to the distances from the median on each side, using the estimator of Zhang and Stephens (2009).
-The shape parameter of that distribution, <em>k̂</em>, measures how heavy the tail is: a value above 0.5 suggests that the distribution has no finite variance.
-The following functions are a port of his <code class="docutils literal notranslate"><span class="pre">khat</span></code> and <code class="docutils literal notranslate"><span class="pre">tail_khats</span></code>.</p>
+So Betancourt added a diagnostic of his own for heavy tails.
+It splits the draws of a parameter at the median and fits a generalized Pareto distribution to the distances from the median on each side, using the estimator of <a class="reference external" href="https://doi.org/10.1198/tech.2009.08017">Zhang and Stephens (2009)</a>.
+The shape parameter of that distribution measures how heavy the tail is: it’s negative for short tails, like those of the normal distribution, and bigger for heavier tails.</p>
+<p>Betancourt has updated this diagnostic since the case study, which calls the estimated shape <em>k̂</em> and computes it from all chains together.
+In his current code, <a class="reference external" href="https://github.com/betanalpha/mcmc_diagnostics">mcmc_diagnostics</a>, it’s called <em>ξ̂</em>, it’s computed for each chain separately, and it warns if the estimate for either tail is 0.25 or more, which suggests that the tails might be too heavy for MCMC estimates to be reliable.
+The following functions follow his current version, <code class="docutils literal notranslate"><span class="pre">compute_xi_hat</span></code> and <code class="docutils literal notranslate"><span class="pre">compute_tail_xi_hats</span></code>, with one difference: his version includes a step that drops some values from each half before fitting, to isolate the tails, and mine leaves that step out.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">khat</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">xi_hat</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Shape of a generalized Pareto distribution fit to positive values x."""</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
     <span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"x must be positive!"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="mf">0.25</span> <span class="o">*</span> <span class="n">N</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)]</span>
+    <span class="n">M</span> <span class="o">=</span> <span class="mi">20</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">N</span><span class="p">))</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">M</span><span class="p">)</span>
 
-    <span class="n">q</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="mf">0.25</span> <span class="o">*</span> <span class="n">N</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>  <span class="c1"># R indexes from 1</span>
-    <span class="n">M</span> <span class="o">=</span> <span class="mi">20</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">N</span><span class="p">)))</span>
-    <span class="n">m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">M</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
-
-    <span class="n">b_hat_vec</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">x</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">M</span> <span class="o">/</span> <span class="p">(</span><span class="n">m</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">q</span><span class="p">)</span>
-    <span class="n">k_hat_vec</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">b_hat_vec</span><span class="p">,</span> <span class="n">x</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">log_w_vec</span> <span class="o">=</span> <span class="n">N</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">b_hat_vec</span> <span class="o">/</span> <span class="n">k_hat_vec</span><span class="p">)</span> <span class="o">+</span> <span class="n">k_hat_vec</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">b_hat_vec</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">x</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">M</span> <span class="o">/</span> <span class="p">(</span><span class="n">m</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">q</span><span class="p">)</span>
+    <span class="n">xi_hat_vec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">b_hat_vec</span><span class="p">,</span> <span class="n">x</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">log_w_vec</span> <span class="o">=</span> <span class="n">N</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="o">-</span><span class="n">b_hat_vec</span> <span class="o">/</span> <span class="n">xi_hat_vec</span><span class="p">)</span> <span class="o">-</span> <span class="n">xi_hat_vec</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
 
     <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_w_vec</span> <span class="o">-</span> <span class="n">log_w_vec</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
     <span class="n">b_hat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">b_hat_vec</span> <span class="o">*</span> <span class="n">w</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="o">-</span><span class="n">b_hat</span> <span class="o">*</span> <span class="n">x</span><span class="p">))</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">tail_khats</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Left and right tail khat of draws x."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">tail_xi_hats</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Left and right tail xi-hat of draws x from one chain."""</span>
     <span class="n">center</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">center</span> <span class="o">==</span> <span class="n">x</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="ow">or</span> <span class="n">center</span> <span class="o">==</span> <span class="n">x</span><span class="o">.</span><span class="n">max</span><span class="p">():</span>
-        <span class="k">return</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>
-    <span class="n">left</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">x</span> <span class="o">&lt;=</span> <span class="n">center</span><span class="p">]</span> <span class="o">-</span> <span class="n">center</span><span class="p">)</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">center</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="n">x</span> <span class="o">&lt;=</span> <span class="n">center</span><span class="p">]</span>
     <span class="n">right</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">x</span> <span class="o">&gt;</span> <span class="n">center</span><span class="p">]</span> <span class="o">-</span> <span class="n">center</span>
-    <span class="k">return</span> <span class="n">khat</span><span class="p">(</span><span class="n">left</span><span class="p">),</span> <span class="n">khat</span><span class="p">(</span><span class="n">right</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">xi_hat</span><span class="p">(</span><span class="n">left</span><span class="p">),</span> <span class="n">xi_hat</span><span class="p">(</span><span class="n">right</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 </div>
-<p>To check the port, I computed the left and right tail <em>k̂</em> for 40,000 independent draws from a standard Cauchy and from a standard normal.</p>
+<p>To check the port, I computed the left and right tail <em>ξ̂</em> for 10,000 independent draws, the length of one chain, from a standard Cauchy and from a standard normal.</p>
 <p>The tail of a Cauchy has shape 1, but this estimator fits a generalized Pareto distribution to the whole half-sample, including the values near the median, where the distribution doesn’t look like a Pareto tail.
-So the estimate comes out lower than 1: near 0.75 for the Cauchy draws, which is in the range from 0.65 to 0.85 that Betancourt reports for his run of the direct implementation.
-For the normal draws it gives negative values, well below the threshold of 0.5.</p>
+So the estimate comes out lower than 1: about 0.73 for the Cauchy draws, still well above the threshold of 0.25.
+For the normal draws it gives negative values.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
-<span class="n">tail_khats</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_cauchy</span><span class="p">(</span><span class="mi">40000</span><span class="p">)),</span> <span class="n">tail_khats</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">40000</span><span class="p">))</span>
+<span class="n">tail_xi_hats</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_cauchy</span><span class="p">(</span><span class="mi">10000</span><span class="p">)),</span> <span class="n">tail_xi_hats</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">10000</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>((np.float64(0.7443155786153426), np.float64(0.733290730334773)),
- (np.float64(-0.21352564835135254), np.float64(-0.25914351354192383)))
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>((np.float64(0.7288533284341309), np.float64(0.72899656661723)),
+ (np.float64(-0.27262923842248343), np.float64(-0.23197348069791993)))
 </pre></div>
 </div>
 </div>
 </div>
 <p>To match the versions of ESS and R-hat that Stan 2.18 computed, I use the ones without rank normalization, which ArviZ provides as <code class="docutils literal notranslate"><span class="pre">method=&quot;mean&quot;</span></code> for ESS and <code class="docutils literal notranslate"><span class="pre">method=&quot;split&quot;</span></code> for R-hat.
-For comparison, the diagnostics tables below also include the rank-normalized R-hat that ArviZ and Stan use now, in the column <code class="docutils literal notranslate"><span class="pre">max_rhat_rank_check</span></code>.</p>
+For comparison, the diagnostics tables below also include the rank-normalized R-hat that ArviZ and Stan use now, in the column <code class="docutils literal notranslate"><span class="pre">max_rhat_rank</span></code>.</p>
 <p>The following function computes these diagnostics for one run and returns them as one row of a table.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -670,8 +667,10 @@ For comparison, the diagnostics tables below also include the rank-normalized R-
     <span class="k">def</span><span class="w"> </span><span class="nf">worst</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">func</span><span class="p">):</span>
         <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">func</span><span class="p">([</span><span class="n">func</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">data_vars</span><span class="p">]))</span>
 
-    <span class="n">x</span> <span class="o">=</span> <span class="n">flatten</span><span class="p">(</span><span class="n">idata</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
-    <span class="n">khats</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">tail_khats</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])])</span>
+    <span class="c1"># largest tail xi-hat over chains and tails, for each variable</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">idata</span><span class="o">.</span><span class="n">posterior</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+    <span class="n">C</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">K</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span>
+    <span class="n">xi_hats</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">max</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">tail_xi_hats</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">c</span><span class="p">,</span> <span class="p">:,</span> <span class="n">k</span><span class="p">]))</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">C</span><span class="p">))</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">K</span><span class="p">)])</span>
 
     <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span>
         <span class="n">divergences</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">stats</span><span class="p">[</span><span class="s2">"diverging"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
@@ -679,15 +678,15 @@ For comparison, the diagnostics tables below also include the rank-normalized R-
         <span class="n">min_ebfmi</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">az</span><span class="o">.</span><span class="n">bfmi</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">())[</span><span class="s2">"energy"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span>
         <span class="n">min_ess_per_iter</span><span class="o">=</span><span class="n">worst</span><span class="p">(</span><span class="n">ess_rel</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">),</span>
         <span class="n">max_rhat_split</span><span class="o">=</span><span class="n">worst</span><span class="p">(</span><span class="n">rhat_split</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">),</span>
-        <span class="n">max_rhat_rank_check</span><span class="o">=</span><span class="n">worst</span><span class="p">(</span><span class="n">rhat_rank</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">),</span>
-        <span class="n">min_khat</span><span class="o">=</span><span class="n">khats</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
-        <span class="n">max_khat</span><span class="o">=</span><span class="n">khats</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+        <span class="n">max_rhat_rank</span><span class="o">=</span><span class="n">worst</span><span class="p">(</span><span class="n">rhat_rank</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">),</span>
+        <span class="n">min_xi_hat</span><span class="o">=</span><span class="n">xi_hats</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
+        <span class="n">max_xi_hat</span><span class="o">=</span><span class="n">xi_hats</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
     <span class="p">)</span>
 </pre></div>
 </div>
 </div>
 </div>
-<p>For each run, <code class="docutils literal notranslate"><span class="pre">min_ebfmi</span></code> is the smallest E-BFMI among the chains, <code class="docutils literal notranslate"><span class="pre">min_ess_per_iter</span></code> and <code class="docutils literal notranslate"><span class="pre">max_rhat_split</span></code> are the worst values over all variables, and <code class="docutils literal notranslate"><span class="pre">min_khat</span></code> and <code class="docutils literal notranslate"><span class="pre">max_khat</span></code> are the smallest and largest tail <em>k̂</em> over the 50 variables, taking the larger of the two tails for each one.</p>
+<p>For each run, <code class="docutils literal notranslate"><span class="pre">min_ebfmi</span></code> is the smallest E-BFMI among the chains, <code class="docutils literal notranslate"><span class="pre">min_ess_per_iter</span></code> and <code class="docutils literal notranslate"><span class="pre">max_rhat_split</span></code> are the worst values over all variables, and <code class="docutils literal notranslate"><span class="pre">min_xi_hat</span></code> and <code class="docutils literal notranslate"><span class="pre">max_xi_hat</span></code> are the smallest and largest tail <em>ξ̂</em> over the 50 variables, taking the largest value over the chains and the two tails for each one.</p>
 <p>Good diagnostics alone don’t show that the draws have the right distribution, so I also check whether each run recovers the 5th, 50th and 95th percentiles of each of the 50 variables.
 The following function plots a histogram of the estimated percentiles, with vertical lines at the true values.</p>
 <div class="cell docutils container">
@@ -741,14 +740,14 @@ Its mean is the probability that |<em>x</em><sub>1</sub>| &lt; 1, which is 1
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>divergences            0.000000
-saturated              0.000000
-min_ebfmi              0.248599
-min_ess_per_iter       0.001676
-max_rhat_split         1.066601
-max_rhat_rank_check    1.009225
-min_khat               0.625186
-max_khat               1.439011
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>divergences         0.000000
+saturated           0.000000
+min_ebfmi           0.248599
+min_ess_per_iter    0.001676
+max_rhat_split      1.066601
+max_rhat_rank       1.009225
+min_xi_hat          0.720684
+max_xi_hat          2.894728
 dtype: float64
 </pre></div>
 </div>
@@ -757,8 +756,8 @@ dtype: float64
 <p>There are no divergences, and with a maximum depth of 20, no iteration reaches the limit.
 Split R-hat is 1.07, below the threshold of 1.1.
 But two diagnostics are close to their thresholds: the smallest E-BFMI is 0.25, compared to the threshold of 0.2, and the smallest ESS per iteration is 0.0017, compared to 0.001.
-The tail <em>k̂</em> values are between 0.63 and 1.44, all above 0.5, as we expect for a distribution with no finite variance.
-In the case study, Stan’s run also passed every check except tail <em>k̂</em>, which was between 0.65 and 0.85.</p>
+The tail <em>ξ̂</em> values are between 0.72 and 2.89, all above 0.25, as we expect for a distribution with tails this heavy.
+In the case study, Stan’s run also passed every check except the older tail <em>k̂</em>, which was between 0.65 and 0.85.</p>
 <p>Betancourt reports the same tail <em>k̂</em> values, to 15 digits, for every model in the case study.
 That’s because of a bug in <code class="docutils literal notranslate"><span class="pre">check_tail_khat</span></code> in <code class="docutils literal notranslate"><span class="pre">stan_utility.R</span></code>, which computes the diagnostic for the variable <code class="docutils literal notranslate"><span class="pre">fit_nom</span></code>, which holds the results for the direct implementation, rather than for its argument.
 So the case study’s tail <em>k̂</em> values are correct for the direct implementation, but it doesn’t report them for the alternatives.</p>
@@ -774,7 +773,7 @@ So the case study’s tail <em>k̂</em> values are correct for the direct implem
 </div>
 </div>
 <p>The estimates are centered on the true values, so the direct implementation recovers the distribution, as it did in the case study.
-But the estimates of the 5th and 95th percentiles are spread out, and one estimate of the 5th percentile is near  − 9, compared to the true value,  − 6.3.</p>
+But the estimates of the 5th and 95th percentiles are spread out, and one estimate of the 5th percentile is near −9, compared to the true value, −6.3.</p>
 <p>Next we’ll look at three other ways to write the same distribution.</p>
 </section>
 <section id="first-alternative">
@@ -831,21 +830,21 @@ This plot uses the model’s rate, which moves the contours up by log 4 ≈�
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>divergences            0.000000
-saturated              0.000000
-min_ebfmi              0.912590
-min_ess_per_iter       0.504388
-max_rhat_split         1.000392
-max_rhat_rank_check    1.000492
-min_khat               0.705110
-max_khat               0.786802
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>divergences         0.000000
+saturated           0.000000
+min_ebfmi           0.912590
+min_ess_per_iter    0.504388
+max_rhat_split      1.000392
+max_rhat_rank       1.000492
+min_xi_hat          0.728723
+max_xi_hat          0.842100
 dtype: float64
 </pre></div>
 </div>
 </div>
 </div>
 <p>There are no divergences or saturated trees, E-BFMI and ESS per iteration are far from their thresholds, and split R-hat is 1.00.
-Tail <em>k̂</em> for the 50 components is between about 0.7 and 0.8, which is close to what the check of the port found for independent draws from a Cauchy.
+Tail <em>ξ̂</em> for the 50 components is between about 0.73 and 0.84, which is close to what the check of the port found for independent draws from a Cauchy.
 In the case study, too, this implementation passed the other diagnostics.</p>
 <p>And here are the estimated percentiles.</p>
 <div class="cell docutils container">
@@ -902,20 +901,20 @@ This plot uses the model’s scale, so the contours are shifted down by log 4 
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>divergences            0.000000
-saturated              0.000000
-min_ebfmi              0.912080
-min_ess_per_iter       0.400372
-max_rhat_split         1.000179
-max_rhat_rank_check    1.000485
-min_khat               0.693628
-max_khat               0.792671
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>divergences         0.000000
+saturated           0.000000
+min_ebfmi           0.912080
+min_ess_per_iter    0.400372
+max_rhat_split      1.000179
+max_rhat_rank       1.000485
+min_xi_hat          0.725509
+max_xi_hat          0.849965
 dtype: float64
 </pre></div>
 </div>
 </div>
 </div>
-<p>Again, every diagnostic passes except tail <em>k̂</em>, which is between about 0.7 and 0.8.
+<p>Again, every diagnostic passes except tail <em>ξ̂</em>, which is between about 0.73 and 0.85.
 And the estimated percentiles are close to the true values.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -930,7 +929,7 @@ And the estimated percentiles are close to the true values.</p>
 </section>
 <section id="third-alternative">
 <h2>Third alternative<a class="headerlink" href="#third-alternative" title="Link to this heading">#</a></h2>
-<p>The third alternative uses the inverse CDF: if <em>x̃</em> is uniform on (0,1), then</p>
+<p>The third alternative uses the inverse CDF: if <em>x̃</em> is uniform on (0, 1), then</p>
 <div class="math notranslate nohighlight">
 \[x = m + s \tan\left(\pi \left(\tilde{x} - \tfrac{1}{2}\right)\right)\]</div>
 <p>is Cauchy.
@@ -963,20 +962,20 @@ As the following plot shows, the logistic density has light tails, which are eas
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>divergences            0.000000
-saturated              0.000000
-min_ebfmi              0.861381
-min_ess_per_iter       0.344964
-max_rhat_split         1.000199
-max_rhat_rank_check    1.000499
-min_khat               0.711948
-max_khat               0.766450
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>divergences         0.000000
+saturated           0.000000
+min_ebfmi           0.861381
+min_ess_per_iter    0.344964
+max_rhat_split      1.000199
+max_rhat_rank       1.000499
+min_xi_hat          0.738992
+max_xi_hat          0.817199
 dtype: float64
 </pre></div>
 </div>
 </div>
 </div>
-<p>As with the other alternatives, every diagnostic passes except tail <em>k̂</em>, which is between 0.71 and 0.77, and the estimated percentiles are close to the true values.</p>
+<p>As with the other alternatives, every diagnostic passes except tail <em>ξ̂</em>, which is between 0.74 and 0.82, and the estimated percentiles are close to the true values.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plot_estimated_quantiles</span><span class="p">(</span><span class="n">idata_3</span><span class="p">,</span> <span class="s2">"Third alternative"</span><span class="p">)</span>
@@ -992,7 +991,7 @@ dtype: float64
 <h2>Do the samples pass the diagnostics?<a class="headerlink" href="#do-the-samples-pass-the-diagnostics" title="Link to this heading">#</a></h2>
 <p>Here are the diagnostics of the four runs together.
 In this table and the ones that follow, “Nom” is the direct implementation and “Alt 1” to “Alt 3” are the alternatives.
-To pass, a run should have no divergences or saturated trees, E-BFMI of at least 0.2, ESS per iteration of at least 0.001, split R-hat of at most 1.1, and tail <em>k̂</em> of at most 0.5.</p>
+To pass, a run should have no divergences or saturated trees, E-BFMI of at least 0.2, ESS per iteration of at least 0.001, split R-hat of at most 1.1, and tail <em>ξ̂</em> less than 0.25.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">diagnostics</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
@@ -1024,9 +1023,9 @@ To pass, a run should have no divergences or saturated trees, E-BFMI of at least
       <th>min_ebfmi</th>
       <th>min_ess_per_iter</th>
       <th>max_rhat_split</th>
-      <th>max_rhat_rank_check</th>
-      <th>min_khat</th>
-      <th>max_khat</th>
+      <th>max_rhat_rank</th>
+      <th>min_xi_hat</th>
+      <th>max_xi_hat</th>
     </tr>
   </thead>
   <tbody>
@@ -1038,8 +1037,8 @@ To pass, a run should have no divergences or saturated trees, E-BFMI of at least
       <td>0.002</td>
       <td>1.067</td>
       <td>1.009</td>
-      <td>0.625</td>
-      <td>1.439</td>
+      <td>0.721</td>
+      <td>2.895</td>
     </tr>
     <tr>
       <th>Alt 1</th>
@@ -1049,8 +1048,8 @@ To pass, a run should have no divergences or saturated trees, E-BFMI of at least
       <td>0.504</td>
       <td>1.000</td>
       <td>1.000</td>
-      <td>0.705</td>
-      <td>0.787</td>
+      <td>0.729</td>
+      <td>0.842</td>
     </tr>
     <tr>
       <th>Alt 2</th>
@@ -1060,8 +1059,8 @@ To pass, a run should have no divergences or saturated trees, E-BFMI of at least
       <td>0.400</td>
       <td>1.000</td>
       <td>1.000</td>
-      <td>0.694</td>
-      <td>0.793</td>
+      <td>0.726</td>
+      <td>0.850</td>
     </tr>
     <tr>
       <th>Alt 3</th>
@@ -1071,15 +1070,15 @@ To pass, a run should have no divergences or saturated trees, E-BFMI of at least
       <td>0.345</td>
       <td>1.000</td>
       <td>1.000</td>
-      <td>0.712</td>
-      <td>0.766</td>
+      <td>0.739</td>
+      <td>0.817</td>
     </tr>
   </tbody>
 </table>
 </div></div></div>
 </div>
-<p>All four fail only the tail <em>k̂</em> check, which they should, because the Cauchy has no finite variance.
-The direct implementation is close to the thresholds for E-BFMI and ESS per iteration, and its tail <em>k̂</em> values are more spread out than those of the alternatives.</p>
+<p>All four fail only the tail <em>ξ̂</em> check, which they should, because the tails of the Cauchy are much heavier than the diagnostic allows.
+The direct implementation is close to the thresholds for E-BFMI and ESS per iteration, and its tail <em>ξ̂</em> values are more spread out than those of the alternatives.</p>
 </section>
 <section id="which-implementation-is-most-efficient">
 <h2>Which implementation is most efficient?<a class="headerlink" href="#which-implementation-is-most-efficient" title="Link to this heading">#</a></h2>
@@ -1129,26 +1128,26 @@ The following table shows these numbers for the four implementations.</p>
     <tr>
       <th>Nom</th>
       <td>6552.97</td>
-      <td>19.90</td>
-      <td>329.25</td>
+      <td>20.11</td>
+      <td>325.90</td>
     </tr>
     <tr>
       <th>Alt 1</th>
       <td>25922.34</td>
-      <td>0.75</td>
-      <td>34379.76</td>
+      <td>0.81</td>
+      <td>31963.43</td>
     </tr>
     <tr>
       <th>Alt 2</th>
       <td>25272.72</td>
       <td>0.81</td>
-      <td>31200.89</td>
+      <td>31316.88</td>
     </tr>
     <tr>
       <th>Alt 3</th>
       <td>18237.90</td>
       <td>0.65</td>
-      <td>28144.91</td>
+      <td>28188.41</td>
     </tr>
   </tbody>
 </table>
@@ -1165,7 +1164,7 @@ The following plot shows the comparison.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/ef57dabb876efaeecb093d35fe273cec02879acdf0f02b03190f8e80848c81b1.png" src="_images/ef57dabb876efaeecb093d35fe273cec02879acdf0f02b03190f8e80848c81b1.png" />
+<img alt="_images/ccd8cc44cbc81fa5f36bf8bc359c13ce35b63ffe20dc302f75ede2e3d7f2d2d5.png" src="_images/ccd8cc44cbc81fa5f36bf8bc359c13ce35b63ffe20dc302f75ede2e3d7f2d2d5.png" />
 </div>
 </div>
 <p>One result differs from the case study, where the second alternative was almost twice as fast as the first.
@@ -1220,30 +1219,30 @@ To see how much they vary, I ran each alternative five more times with different
   <tbody>
     <tr>
       <th>Alt 1</th>
-      <td>29075.0</td>
-      <td>31927.0</td>
-      <td>35548.0</td>
+      <td>29013.0</td>
+      <td>31894.0</td>
+      <td>33966.0</td>
     </tr>
     <tr>
       <th>Alt 2</th>
-      <td>31256.0</td>
-      <td>31731.0</td>
-      <td>32965.0</td>
+      <td>29692.0</td>
+      <td>32371.0</td>
+      <td>32784.0</td>
     </tr>
     <tr>
       <th>Alt 3</th>
-      <td>26463.0</td>
-      <td>27581.0</td>
-      <td>28116.0</td>
+      <td>27005.0</td>
+      <td>27979.0</td>
+      <td>28296.0</td>
     </tr>
   </tbody>
 </table>
 </div></div></div>
 </div>
-<p>Across the five runs, the first and second alternatives overlap: both yield roughly 30,000 to 35,000 effective samples per second.
+<p>Across the five runs, the first and second alternatives overlap: both yield roughly 29,000 to 34,000 effective samples per second.
 The exact numbers change a little each time the notebook runs, because the run times vary.
 So with nutpie, I don’t see a difference between them.
-The third alternative is consistently a little lower, about 27,000.</p>
+The third alternative is consistently a little lower, about 28,000.</p>
 <p>Another way to compare the implementations is to count gradient evaluations per iteration, which measures the geometry of each one, regardless of what each evaluation costs.
 nutpie records the number of leapfrog steps in each iteration as <code class="docutils literal notranslate"><span class="pre">n_steps</span></code>, and each step takes one gradient evaluation.
 The following function plots the distribution of <code class="docutils literal notranslate"><span class="pre">n_steps</span></code> for each implementation.
@@ -1399,10 +1398,7 @@ Here, the third alternative takes less time than the others, but it yields fewer
 The direct implementation is a half-Cauchy variable, which is constrained to be positive.
 The reparameterized version is the same as the second alternative, except that <em>x</em><sub><em>a</em></sub> is half-normal, so <em>x</em> is positive.</p>
 <p>The following cell runs both and computes their diagnostics.
-When you run it, you might see the warning “x must be positive!” from <code class="docutils literal notranslate"><span class="pre">khat</span></code>.
-For the half-Cauchy, <code class="docutils literal notranslate"><span class="pre">tail_khats</span></code> still splits the draws at the median, and the right tail is the one that matters.
-If a draw equals the median exactly, which can happen because NUTS sometimes returns the same point twice, the left half contains a zero, so <code class="docutils literal notranslate"><span class="pre">khat</span></code> prints the warning and returns 0 for the left tail, as Betancourt’s function does.
-That doesn’t change the larger of the two values.</p>
+For the half-Cauchy, <code class="docutils literal notranslate"><span class="pre">tail_xi_hats</span></code> still splits the draws at the median, and the right tail is the one that matters.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span> <span class="k">as</span> <span class="n">model_half_nom</span><span class="p">:</span>
@@ -1423,9 +1419,6 @@ That doesn’t change the larger of the two values.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>x must be positive!
-</pre></div>
-</div>
 <div class="output text_html"><div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
@@ -1449,9 +1442,9 @@ That doesn’t change the larger of the two values.</p>
       <th>min_ebfmi</th>
       <th>min_ess_per_iter</th>
       <th>max_rhat_split</th>
-      <th>max_rhat_rank_check</th>
-      <th>min_khat</th>
-      <th>max_khat</th>
+      <th>max_rhat_rank</th>
+      <th>min_xi_hat</th>
+      <th>max_xi_hat</th>
     </tr>
   </thead>
   <tbody>
@@ -1463,8 +1456,8 @@ That doesn’t change the larger of the two values.</p>
       <td>0.309</td>
       <td>1.0</td>
       <td>1.000</td>
-      <td>0.898</td>
-      <td>0.983</td>
+      <td>0.913</td>
+      <td>1.076</td>
     </tr>
     <tr>
       <th>Half alt</th>
@@ -1474,14 +1467,14 @@ That doesn’t change the larger of the two values.</p>
       <td>0.219</td>
       <td>1.0</td>
       <td>1.001</td>
-      <td>0.896</td>
-      <td>0.981</td>
+      <td>0.921</td>
+      <td>1.064</td>
     </tr>
   </tbody>
 </table>
 </div></div></div>
 </div>
-<p>Both implementations pass every diagnostic except tail <em>k̂</em>, which is about 0.9 to 1.0 for both.</p>
+<p>Both implementations pass every diagnostic except tail <em>ξ̂</em>, which is about 0.9 to 1.1 for both.</p>
 <p>To check that the two implementations yield the same distribution, the following plot shows histograms of the 10th component from each, for values below 25.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
