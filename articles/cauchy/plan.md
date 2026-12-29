@@ -80,7 +80,7 @@ The quantile figure comes from `plot_estimated_quantiles` in Betancourt's `plot_
 
 Following the usual rule, decide these from what each option measures, before looking at results:
 
-1. Sampler. nutpie (the stack used in the other PyMC notebooks) or PyMC's own NUTS. Both are dynamic HMC, which is what the case study is about. Recommendation: nutpie as the main run, since that's what readers would use; PyMC's sampler only as a labeled check if needed.
+1. Sampler. nutpie (the stack used in the other PyMC notebooks) or PyMC's own NUTS. Both are dynamic HMC, which is what the case study is about. Recommendation: nutpie as the main run, since that's what readers would use; PyMC's sampler only for comparison, if needed.
 2. What to compare. Absolute ESS per second can't match Stan's, since the implementations differ (C++ in 2018 vs. nutpie with a compiled backend today), so the replication target is the relative results: ranking of ESS per second, gradient evaluations per iteration, quantile accuracy, diagnostics. Say so in the notebook.
 3. Timing. Use sampling time only (excluding compilation), summed over chains as in the case study. Run the four fits one at a time, not in parallel processes, so timings are comparable and the laptop isn't overloaded.
 4. Tree depth for the nominal fit: 20, as in the case study, if nutpie allows it.
@@ -107,7 +107,7 @@ Following the usual rule, decide these from what each option measures, before lo
 
 Allen's decisions: notebook first, article later; no extensions for now; match the case study's run size. He suggested Unity for the long chains, but the whole notebook runs in about a minute on the laptop (the nominal fit with max depth 20 takes 20 s of summed chain time), so we didn't use Unity; running every fit on one machine also keeps the timings comparable.
 
-Choices as written into the notebook: nutpie with Stan's settings; ESS of `I` with ArviZ `method="mean"` (classic ESS, as Stan 2.18 reported); split R-hat with threshold 1.1 as the main check, rank R-hat as a labeled check; tail $\hat{k}$ from a port of Betancourt's `khat`; post-warmup time per chain from nutpie's `progress_callback` (`runtime_ms` when tuning ends and at the end, polled every 10 ms), summed over chains.
+Choices as written into the notebook: nutpie with Stan's settings; ESS of `I` with ArviZ `method="mean"` (classic ESS, as Stan 2.18 reported); split R-hat with threshold 1.1 as the main check, rank R-hat for comparison; tail $\hat{k}$ from a port of Betancourt's `khat`; post-warmup time per chain from nutpie's `progress_callback` (`runtime_ms` when tuning ends and at the end, polled every 10 ms), summed over chains.
 
 What replicated:
 
@@ -118,7 +118,7 @@ What replicated:
 
 What didn't:
 
-- Alternative 2 is not twice as fast as alternative 1. In five more runs of each alternative with seeds 1 to 5 (added as a labeled check in the notebook), alternatives 1 and 2 overlap at roughly 30,000 to 35,000 ESS per second; alternative 3 is consistently lower, about 27,000. Alternative 3 has lower ESS for `I` (18,000 vs. 25,000), so it's slightly behind on ESS per second despite fewer steps.
+- Alternative 2 is not twice as fast as alternative 1. In five more runs of each alternative with seeds 1 to 5 (added to the notebook as a second look), alternatives 1 and 2 overlap at roughly 30,000 to 35,000 ESS per second; alternative 3 is consistently lower, about 27,000. Alternative 3 has lower ESS for `I` (18,000 vs. 25,000), so it's slightly behind on ESS per second despite fewer steps.
 - Nominal tail $\hat{k}$ ranges from 0.63 to 1.44, wider than the alternatives' 0.71 to 0.78 (independent Cauchy draws give about 0.74), probably because of the nominal chains' long excursions.
 
 Caveats: the alternatives run in under a second of summed chain time, so the 10 ms polling and timing noise matter at the level of a few percent; with the same seed, nutpie gave slightly different ESS for alternative 1 on two runs.

@@ -23,7 +23,7 @@ This notebook replicates the case study with PyMC and the [nutpie](https://githu
 It is written for readers who know PyMC and the basics of MCMC; I define the diagnostics as they come up.
 
 Betancourt's code is under the BSD 3-clause license and his text is under CC BY-NC 4.0 ([license](https://github.com/betanalpha/knitr_case_studies/blob/master/fitting_the_cauchy/license.txt)).
-The code here is a new implementation in Python, except for the function that computes his diagnostic for heavy tails, which is a port of `khat` from his [`stan_utility.R`](https://github.com/betanalpha/knitr_case_studies/blob/master/fitting_the_cauchy/stan_utility.R).
+The code here is a new implementation in Python, except for the function that computes his diagnostic for heavy tails, which is a port of `compute_xi_hat` from his current diagnostic code, [mcmc_diagnostics](https://github.com/betanalpha/mcmc_diagnostics), also under the BSD 3-clause license.
 
 [Click here to run this notebook on Colab](https://colab.research.google.com/github/AllenDowney/ProbablyOverthinkingBlog/blob/main/notebooks/sampling_the_cauchy.ipynb)
 
@@ -187,56 +187,53 @@ To check each run, I use the standard diagnostics for HMC:
 - Split R-hat above 1.1, which suggests the chains have not mixed. It compares the variance within chains with the variance between them, after splitting each chain in half.
 
 ESS and R-hat assume that the distribution has a finite mean and variance, which the Cauchy does not.
-So Betancourt added a diagnostic of his own for heavy tails, the tail $\hat{k}$.
-It splits the draws of a parameter at the median and fits a generalized Pareto distribution to the distances from the median on each side, using the estimator of Zhang and Stephens (2009).
-The shape parameter of that distribution, $\hat{k}$, measures how heavy the tail is: a value above 0.5 suggests that the distribution has no finite variance.
-The following functions are a port of his `khat` and `tail_khats`.
+So Betancourt added a diagnostic of his own for heavy tails.
+It splits the draws of a parameter at the median and fits a generalized Pareto distribution to the distances from the median on each side, using the estimator of [Zhang and Stephens (2009)](https://doi.org/10.1198/tech.2009.08017).
+The shape parameter of that distribution measures how heavy the tail is: it's negative for short tails, like those of the normal distribution, and bigger for heavier tails.
+
+Betancourt has updated this diagnostic since the case study, which calls the estimated shape $\hat{k}$ and computes it from all chains together.
+In his current code, [mcmc_diagnostics](https://github.com/betanalpha/mcmc_diagnostics), it's called $\hat{\xi}$, it's computed for each chain separately, and it warns if the estimate for either tail is 0.25 or more, which suggests that the tails might be too heavy for MCMC estimates to be reliable.
+The following functions follow his current version, `compute_xi_hat` and `compute_tail_xi_hats`, with one difference: his version includes a step that drops some values from each half before fitting, to isolate the tails, and mine leaves that step out.
 
 ```python
-def khat(x):
+def xi_hat(x):
     """Shape of a generalized Pareto distribution fit to positive values x."""
     x = np.sort(x)
     N = len(x)
-    if x[0] <= 0:
-        print("x must be positive!")
-        return 0.0
+    q = x[int(0.25 * N + 0.5)]
+    M = 20 + int(np.sqrt(N))
+    m = np.arange(M)
 
-    q = x[int(np.floor(0.25 * N + 0.5)) - 1]  # R indexes from 1
-    M = 20 + int(np.floor(np.sqrt(N)))
-    m = np.arange(1, M + 1)
-
-    b_hat_vec = 1 / x[-1] + (1 - np.sqrt(M / (m - 0.5))) / (3 * q)
-    k_hat_vec = -np.log1p(-np.outer(b_hat_vec, x)).mean(axis=1)
-    log_w_vec = N * (np.log(b_hat_vec / k_hat_vec) + k_hat_vec - 1)
+    b_hat_vec = 1 / x[-1] + (1 - np.sqrt(M / (m + 0.5))) / (3 * q)
+    xi_hat_vec = np.log1p(-np.outer(b_hat_vec, x)).mean(axis=1)
+    log_w_vec = N * (np.log(-b_hat_vec / xi_hat_vec) - xi_hat_vec - 1)
 
     w = np.exp(log_w_vec - log_w_vec.max())
     b_hat = np.sum(b_hat_vec * w) / np.sum(w)
     return np.mean(np.log1p(-b_hat * x))
 
 
-def tail_khats(x):
-    """Left and right tail khat of draws x."""
+def tail_xi_hats(x):
+    """Left and right tail xi-hat of draws x from one chain."""
     center = np.median(x)
-    if center == x.min() or center == x.max():
-        return 0.0, 0.0
-    left = np.abs(x[x <= center] - center)
+    left = center - x[x <= center]
     right = x[x > center] - center
-    return khat(left), khat(right)
+    return xi_hat(left), xi_hat(right)
 ```
 
-To check the port, I computed the left and right tail $\hat{k}$ for 40,000 independent draws from a standard Cauchy and from a standard normal.
+To check the port, I computed the left and right tail $\hat{\xi}$ for 10,000 independent draws, the length of one chain, from a standard Cauchy and from a standard normal.
 
 The tail of a Cauchy has shape 1, but this estimator fits a generalized Pareto distribution to the whole half-sample, including the values near the median, where the distribution doesn't look like a Pareto tail.
-So the estimate comes out lower than 1: near 0.75 for the Cauchy draws, which is in the range from 0.65 to 0.85 that Betancourt reports for his run of the direct implementation.
-For the normal draws it gives negative values, well below the threshold of 0.5.
+So the estimate comes out lower than 1: about 0.73 for the Cauchy draws, still well above the threshold of 0.25.
+For the normal draws it gives negative values.
 
 ```python
 rng = np.random.default_rng(17)
-tail_khats(rng.standard_cauchy(40000)), tail_khats(rng.normal(size=40000))
+tail_xi_hats(rng.standard_cauchy(10000)), tail_xi_hats(rng.normal(size=10000))
 ```
 
 To match the versions of ESS and R-hat that Stan 2.18 computed, I use the ones without rank normalization, which ArviZ provides as `method="mean"` for ESS and `method="split"` for R-hat.
-For comparison, the diagnostics tables below also include the rank-normalized R-hat that ArviZ and Stan use now, in the column `max_rhat_rank_check`.
+For comparison, the diagnostics tables below also include the rank-normalized R-hat that ArviZ and Stan use now, in the column `max_rhat_rank`.
 
 The following function computes these diagnostics for one run and returns them as one row of a table.
 
@@ -262,8 +259,10 @@ def diagnose(idata, maxdepth=10, name="x"):
     def worst(ds, func):
         return float(func([func(ds[v].values) for v in ds.data_vars]))
 
-    x = flatten(idata, name)
-    khats = np.array([tail_khats(x[:, i]) for i in range(x.shape[1])])
+    # largest tail xi-hat over chains and tails, for each variable
+    x = idata.posterior[name].values
+    C, _, K = x.shape
+    xi_hats = np.array([max(max(tail_xi_hats(x[c, :, k])) for c in range(C)) for k in range(K)])
 
     return dict(
         divergences=int(stats["diverging"].sum()),
@@ -271,13 +270,13 @@ def diagnose(idata, maxdepth=10, name="x"):
         min_ebfmi=float(az.bfmi(stats.to_dataset())["energy"].min()),
         min_ess_per_iter=worst(ess_rel, np.min),
         max_rhat_split=worst(rhat_split, np.max),
-        max_rhat_rank_check=worst(rhat_rank, np.max),
-        min_khat=khats.max(axis=1).min(),
-        max_khat=khats.max(axis=1).max(),
+        max_rhat_rank=worst(rhat_rank, np.max),
+        min_xi_hat=xi_hats.min(),
+        max_xi_hat=xi_hats.max(),
     )
 ```
 
-For each run, `min_ebfmi` is the smallest E-BFMI among the chains, `min_ess_per_iter` and `max_rhat_split` are the worst values over all variables, and `min_khat` and `max_khat` are the smallest and largest tail $\hat{k}$ over the 50 variables, taking the larger of the two tails for each one.
+For each run, `min_ebfmi` is the smallest E-BFMI among the chains, `min_ess_per_iter` and `max_rhat_split` are the worst values over all variables, and `min_xi_hat` and `max_xi_hat` are the smallest and largest tail $\hat{\xi}$ over the 50 variables, taking the largest value over the chains and the two tails for each one.
 
 Good diagnostics alone don't show that the draws have the right distribution, so I also check whether each run recovers the 5th, 50th and 95th percentiles of each of the 50 variables.
 The following function plots a histogram of the estimated percentiles, with vertical lines at the true values.
@@ -328,8 +327,8 @@ pd.Series(results["Nom"])
 There are no divergences, and with a maximum depth of 20, no iteration reaches the limit.
 Split R-hat is 1.07, below the threshold of 1.1.
 But two diagnostics are close to their thresholds: the smallest E-BFMI is 0.25, compared to the threshold of 0.2, and the smallest ESS per iteration is 0.0017, compared to 0.001.
-The tail $\hat{k}$ values are between 0.63 and 1.44, all above 0.5, as we expect for a distribution with no finite variance.
-In the case study, Stan's run also passed every check except tail $\hat{k}$, which was between 0.65 and 0.85.
+The tail $\hat{\xi}$ values are between 0.72 and 2.89, all above 0.25, as we expect for a distribution with tails this heavy.
+In the case study, Stan's run also passed every check except the older tail $\hat{k}$, which was between 0.65 and 0.85.
 
 Betancourt reports the same tail $\hat{k}$ values, to 15 digits, for every model in the case study.
 That's because of a bug in `check_tail_khat` in `stan_utility.R`, which computes the diagnostic for the variable `fit_nom`, which holds the results for the direct implementation, rather than for its argument.
@@ -396,7 +395,7 @@ pd.Series(results["Alt 1"])
 ```
 
 There are no divergences or saturated trees, E-BFMI and ESS per iteration are far from their thresholds, and split R-hat is 1.00.
-Tail $\hat{k}$ for the 50 components is between about 0.7 and 0.8, which is close to what the check of the port found for independent draws from a Cauchy.
+Tail $\hat{\xi}$ for the 50 components is between about 0.73 and 0.84, which is close to what the check of the port found for independent draws from a Cauchy.
 In the case study, too, this implementation passed the other diagnostics.
 
 And here are the estimated percentiles.
@@ -443,7 +442,7 @@ results["Alt 2"] = diagnose(idata_2)
 pd.Series(results["Alt 2"])
 ```
 
-Again, every diagnostic passes except tail $\hat{k}$, which is between about 0.7 and 0.8.
+Again, every diagnostic passes except tail $\hat{\xi}$, which is between about 0.73 and 0.85.
 And the estimated percentiles are close to the true values.
 
 ```python
@@ -479,7 +478,7 @@ results["Alt 3"] = diagnose(idata_3)
 pd.Series(results["Alt 3"])
 ```
 
-As with the other alternatives, every diagnostic passes except tail $\hat{k}$, which is between 0.71 and 0.77, and the estimated percentiles are close to the true values.
+As with the other alternatives, every diagnostic passes except tail $\hat{\xi}$, which is between 0.74 and 0.82, and the estimated percentiles are close to the true values.
 
 ```python
 plot_estimated_quantiles(idata_3, "Third alternative")
@@ -489,15 +488,15 @@ plot_estimated_quantiles(idata_3, "Third alternative")
 
 Here are the diagnostics of the four runs together.
 In this table and the ones that follow, "Nom" is the direct implementation and "Alt 1" to "Alt 3" are the alternatives.
-To pass, a run should have no divergences or saturated trees, E-BFMI of at least 0.2, ESS per iteration of at least 0.001, split R-hat of at most 1.1, and tail $\hat{k}$ of at most 0.5.
+To pass, a run should have no divergences or saturated trees, E-BFMI of at least 0.2, ESS per iteration of at least 0.001, split R-hat of at most 1.1, and tail $\hat{\xi}$ less than 0.25.
 
 ```python
 diagnostics = pd.DataFrame(results).T
 diagnostics.round(3)
 ```
 
-All four fail only the tail $\hat{k}$ check, which they should, because the Cauchy has no finite variance.
-The direct implementation is close to the thresholds for E-BFMI and ESS per iteration, and its tail $\hat{k}$ values are more spread out than those of the alternatives.
+All four fail only the tail $\hat{\xi}$ check, which they should, because the tails of the Cauchy are much heavier than the diagnostic allows.
+The direct implementation is close to the thresholds for E-BFMI and ESS per iteration, and its tail $\hat{\xi}$ values are more spread out than those of the alternatives.
 
 ## Which implementation is most efficient?
 
@@ -546,10 +545,10 @@ repeats = pd.DataFrame(rows)
 repeats.groupby("model")["ess_per_s"].describe()[["min", "50%", "max"]].round(0)
 ```
 
-Across the five runs, the first and second alternatives overlap: both yield roughly 30,000 to 35,000 effective samples per second.
+Across the five runs, the first and second alternatives overlap: both yield roughly 29,000 to 34,000 effective samples per second.
 The exact numbers change a little each time the notebook runs, because the run times vary.
 So with nutpie, I don't see a difference between them.
-The third alternative is consistently a little lower, about 27,000.
+The third alternative is consistently a little lower, about 28,000.
 
 Another way to compare the implementations is to count gradient evaluations per iteration, which measures the geometry of each one, regardless of what each evaluation costs.
 nutpie records the number of leapfrog steps in each iteration as `n_steps`, and each step takes one gradient evaluation.
@@ -618,10 +617,7 @@ The direct implementation is a half-Cauchy variable, which is constrained to be 
 The reparameterized version is the same as the second alternative, except that $x_a$ is half-normal, so $x$ is positive.
 
 The following cell runs both and computes their diagnostics.
-When you run it, you might see the warning "x must be positive!" from `khat`.
-For the half-Cauchy, `tail_khats` still splits the draws at the median, and the right tail is the one that matters.
-If a draw equals the median exactly, which can happen because NUTS sometimes returns the same point twice, the left half contains a zero, so `khat` prints the warning and returns 0 for the left tail, as Betancourt's function does.
-That doesn't change the larger of the two values.
+For the half-Cauchy, `tail_xi_hats` still splits the draws at the median, and the right tail is the one that matters.
 
 ```python
 with pm.Model() as model_half_nom:
@@ -640,7 +636,7 @@ half = pd.DataFrame({"Half nom": diagnose(idata_half_nom), "Half alt": diagnose(
 half.round(3)
 ```
 
-Both implementations pass every diagnostic except tail $\hat{k}$, which is about 0.9 to 1.0 for both.
+Both implementations pass every diagnostic except tail $\hat{\xi}$, which is about 0.9 to 1.1 for both.
 
 To check that the two implementations yield the same distribution, the following plot shows histograms of the 10th component from each, for values below 25.
 
