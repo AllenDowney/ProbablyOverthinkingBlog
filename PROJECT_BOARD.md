@@ -211,7 +211,7 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 
 ## Task 8: When did a species go extinct? (data post)
 
-**Status:** In progress (2026-12-28). The article uses the two existing models in the notebook; Allen has gone through the notebook, and the draft post is waiting for Allen's review. The research on a new model is paused.
+**Status:** In progress. Post published 2026-12-30: [When did the dodo go extinct?](https://www.allendowney.com/blog/2026/12/30/when-did-the-dodo-go-extinct/). Still open: the terms for reusing the St. Paul dates, and whether the notebook also becomes a *Think Bayes* example. The research on a new model is paused.
 
 **Context:** Blog idea 008 (`~/AllenDowneyCom/blog_ideas/ideas/008-extinction-dates-fossils.md`), from Wang and Marshall's review of methods (*Biology Letters*, 2016). The last fossil of a species is almost never from its last year, so the extinction date is later than the youngest find, by an amount that depends on how often fossils were preserved and found. It is the German tank problem turned around, so it could also become an example in *Think Bayes*, next to the train problem in Chapter 5. Proposed data: dated mammoth remains from St. Paul Island, Alaska, where DNA in lake sediment gives an independent date; the dodo as a simpler second example. The notebook implements two models, with a constant find rate and with a trend. We also worked on a third model, now paused, for marine fossils over millions of years, where a species can leave no fossils in a region for long periods, because it moved, conditions were wrong, or rock is missing, and then return. The proposal, which was not sent to reviewers: [articles/extinction/plan.md](articles/extinction/plan.md); an earlier, longer version is in [articles/extinction/background.md](articles/extinction/background.md). Sources, choices, results and checks for the first two models: [articles/extinction/working_notes.md](articles/extinction/working_notes.md).
 
@@ -228,11 +228,12 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 - [x] Notebook `notebooks/extinction.md`: posterior on a grid, classical estimates, dating error, trend in the finds, simulation of coverage, reader test; results in the working notes (2026-12-26)
 - [x] Removed the comparison with classical methods from the notebook, at Allen's suggestion; the cut material is in `articles/extinction/classical_methods.md` (2026-12-27)
 - [x] Run the notebook on Colab: no errors (2026-12-30)
-- [ ] Allen reviews the notebook; decide whether it is a post, a *Think Bayes* example, or both
+- [x] Allen reviewed the notebook (2026-12-28)
+- [ ] Decide whether it is also a *Think Bayes* example
 - [x] Draft `jb/extinction_blog.md`, with a reader test; figures from `articles/extinction/make_post_figs.py` (2026-12-28)
 - [x] Notebook and post committed and pushed, d6386cc (2026-12-29)
 - [x] Draft created on allendowney.com/blog, post 2076 (backup first; figures uploaded as media 2071–2075 with alt text; tags and SEO description set) (2026-12-30)
-- [ ] Allen reviews the draft in the editor and publishes it
+- [x] Allen reviewed the draft and published it (2026-12-30): <https://www.allendowney.com/blog/2026/12/30/when-did-the-dodo-go-extinct/>
 
 **Checklist, new model (paused 2026-12-28; the open items are for if we return to it):**
 

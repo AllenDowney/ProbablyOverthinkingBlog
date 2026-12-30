@@ -36,7 +36,7 @@ In the same way, if people reported a dodo every few years, and then the reports
 If reports were rare to begin with, we would have to wait longer to be sure.
 
 To make this idea precise, we need a model of how sightings come about.
-We'll start with a simple one, which I'll call the constant-rate model: as long as there were dodos, people reported them at random times, at the same average rate from beginning to end.
+We'll start with a simple one, a constant-rate model: as long as there were dodos, people reported them at random times, at the same average rate from beginning to end.
 
 We don't know what that rate was, or when dodos disappeared, but we can use the sightings to estimate both.
 Under this model, there was about one sighting every 8 years.
