@@ -208,3 +208,52 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 **Related:** `articles/beyond_trend_lines/transcript.txt`, `~/YouWouldChooseNow/talks/pydata_global_2026/`
 
 ---
+
+## Task 8: When did a species go extinct? (data post)
+
+**Status:** In progress (2026-12-28). The article uses the two existing models in the notebook; Allen has gone through the notebook, and the draft post is waiting for Allen's review. The research on a new model is paused.
+
+**Context:** Blog idea 008 (`~/AllenDowneyCom/blog_ideas/ideas/008-extinction-dates-fossils.md`), from Wang and Marshall's review of methods (*Biology Letters*, 2016). The last fossil of a species is almost never from its last year, so the extinction date is later than the youngest find, by an amount that depends on how often fossils were preserved and found. It is the German tank problem turned around, so it could also become an example in *Think Bayes*, next to the train problem in Chapter 5. Proposed data: dated mammoth remains from St. Paul Island, Alaska, where DNA in lake sediment gives an independent date; the dodo as a simpler second example. The notebook implements two models, with a constant find rate and with a trend. We also worked on a third model, now paused, for marine fossils over millions of years, where a species can leave no fossils in a region for long periods, because it moved, conditions were wrong, or rock is missing, and then return. The proposal, which was not sent to reviewers: [articles/extinction/plan.md](articles/extinction/plan.md); an earlier, longer version is in [articles/extinction/background.md](articles/extinction/background.md). Sources, choices, results and checks for the first two models: [articles/extinction/working_notes.md](articles/extinction/working_notes.md).
+
+**Checklist, article:**
+
+- [x] Read Wang and Marshall (2016); summary of the estimators and their assumptions in the working notes (2026-12-26)
+- [x] Plan: candidate data, proposed model and choices, simulation design, steps (2026-12-26)
+- [x] Allen reviews the choices in the working notes (2026-12-26)
+- [x] SI Appendix of Graham et al. (2016), from Allen; 23 dates on 16 finds transcribed to `notebooks/extinction_st_paul.csv` (2026-12-26)
+- [x] Read the Adaptive Beta paper (Wang et al., 2016), the closest existing model; section on what is new in the working notes (2026-12-26)
+- [x] Shortened the notebook: two models, exact dates, mammoths as a second example, no data files; the long version is in `articles/extinction/long_notebook/` (2026-12-28)
+- [ ] Check the terms for reusing the St. Paul dates; the notebook now includes only our calibrated medians
+- [x] Check the formulas against published results; details in the working notes, including the original Strauss & Sadler paper, from Allen (2026-12-26)
+- [x] Notebook `notebooks/extinction.md`: posterior on a grid, classical estimates, dating error, trend in the finds, simulation of coverage, reader test; results in the working notes (2026-12-26)
+- [x] Removed the comparison with classical methods from the notebook, at Allen's suggestion; the cut material is in `articles/extinction/classical_methods.md` (2026-12-27)
+- [x] Run the notebook on Colab: no errors (2026-12-30)
+- [ ] Allen reviews the notebook; decide whether it is a post, a *Think Bayes* example, or both
+- [x] Draft `jb/extinction_blog.md`, with a reader test; figures from `articles/extinction/make_post_figs.py` (2026-12-28)
+- [x] Notebook and post committed and pushed, d6386cc (2026-12-29)
+- [x] Draft created on allendowney.com/blog, post 2076 (backup first; figures uploaded as media 2071–2075 with alt text; tags and SEO description set) (2026-12-30)
+- [ ] Allen reviews the draft in the editor and publishes it
+
+**Checklist, new model (paused 2026-12-28; the open items are for if we return to it):**
+
+- [x] Proposed a new model, with a find rate that varies over time and extinction as an absorbing state; `articles/extinction/plan.md` rewritten for outside reviewers, and the earlier planning log moved to `articles/extinction/working_notes.md` (2026-12-27)
+- [x] Read Thompson et al. (2013) and Kodikara et al. (2021), from Allen; related work in the proposal corrected, notes in the working notes (2026-12-27)
+- [x] Read Surovell et al. (2009), on the loss of older remains, from Allen; added to the proposal and the working notes (2026-12-27)
+- [x] Chose Alaska and Yukon as the focus, with dates from Guthrie (2006); literature report on periods without finds, and our checks, in `articles/extinction/alaska_yukon.md` (2026-12-27); superseded the same day by the narrower scope, kept as background
+- [x] Independent review by a fresh agent; proposal revised to a simpler model with three states, on, off and extinct (2026-12-27)
+- [x] Revised the proposal after an outside review from Allen: based on waiting times between finds, with a prior on the extinction date instead of a hazard, and a test that predicts the next gap (2026-12-27)
+- [x] Read Alroy (2014), Marshall (1997) and Holland (1995), from Allen; Alroy already uses gaps within a record to interpret the last one, so the proposal's claim of novelty is now narrower (2026-12-27)
+- [x] Read Marshall (1994) and Solow's comment on Alroy (2016), from Allen (2026-12-27)
+- [x] Settled the priors and scenarios, and compared the on/off model with Alroy's run-based method on simulated records: better scores, but the gaps matter little with fewer than 20 finds; `articles/extinction/comparison.md` (2026-12-27)
+- [x] Narrowed the scope to global extinction, with off periods caused by how fossils form, and rewrote `articles/extinction/plan.md` with three questions for reviewers (2026-12-27); the target is now regional extinction, see below
+- [x] Read Marshall and Ward (1996) and Holland (2003), from Allen; proposal revised, with a narrower case for the model (2026-12-27)
+- [x] Changed the target from global to regional extinction, with movement as one cause of off periods; checked which prior limits matter; revised the proposal after an outside review (2026-12-28)
+- [ ] Get the remaining papers, none of them needed before the review: [articles/extinction/papers_to_get.md](articles/extinction/papers_to_get.md)
+- [ ] Allen reviews the proposal and sends it to outside reviewers; Marshall, Holland and Alroy are the first choices
+- [ ] Search papers citing the closest methods before claiming anything is new
+- [ ] If the reviews are favorable, test how much the individual gaps add, and compare with a Weibull model; list in the working notes
+- [ ] Decide whether to continue, based on the reviews; if so, choose between the Bay of Biscay ammonites (positions only in figures) and Seymour Island (data available)
+
+**Related:** `~/ThinkBayes2/notebooks/chap05.ipynb`, `~/ThinkBayes2/examples/tank.ipynb`
+
+---
