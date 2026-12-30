@@ -211,7 +211,7 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 
 ## Task 8: When did a species go extinct? (data post)
 
-**Status:** In progress. Post published 2026-12-30: [When did the dodo go extinct?](https://www.allendowney.com/blog/2026/12/30/when-did-the-dodo-go-extinct/). Still open: the terms for reusing the St. Paul dates, and whether the notebook also becomes a *Think Bayes* example. The research on a new model is paused.
+**Status:** In progress. Post published 2026-12-30: [When did the dodo go extinct?](https://www.allendowney.com/blog/2026/12/30/when-did-the-dodo-go-extinct/). Still open: the social posts, and whether the notebook also becomes a *Think Bayes* example. The research on a new model is paused.
 
 **Context:** Blog idea 008 (`~/AllenDowneyCom/blog_ideas/ideas/008-extinction-dates-fossils.md`), from Wang and Marshall's review of methods (*Biology Letters*, 2016). The last fossil of a species is almost never from its last year, so the extinction date is later than the youngest find, by an amount that depends on how often fossils were preserved and found. It is the German tank problem turned around, so it could also become an example in *Think Bayes*, next to the train problem in Chapter 5. Proposed data: dated mammoth remains from St. Paul Island, Alaska, where DNA in lake sediment gives an independent date; the dodo as a simpler second example. The notebook implements two models, with a constant find rate and with a trend. We also worked on a third model, now paused, for marine fossils over millions of years, where a species can leave no fossils in a region for long periods, because it moved, conditions were wrong, or rock is missing, and then return. The proposal, which was not sent to reviewers: [articles/extinction/plan.md](articles/extinction/plan.md); an earlier, longer version is in [articles/extinction/background.md](articles/extinction/background.md). Sources, choices, results and checks for the first two models: [articles/extinction/working_notes.md](articles/extinction/working_notes.md).
 
@@ -223,13 +223,15 @@ Use the `.md` versions for inventory, review, and edits — not `--to md` from i
 - [x] SI Appendix of Graham et al. (2016), from Allen; 23 dates on 16 finds transcribed to `notebooks/extinction_st_paul.csv` (2026-12-26)
 - [x] Read the Adaptive Beta paper (Wang et al., 2016), the closest existing model; section on what is new in the working notes (2026-12-26)
 - [x] Shortened the notebook: two models, exact dates, mammoths as a second example, no data files; the long version is in `articles/extinction/long_notebook/` (2026-12-28)
-- [ ] Check the terms for reusing the St. Paul dates; the notebook now includes only our calibrated medians
+- [x] Checked the terms for reusing the St. Paul dates (2026-12-30): nothing to change. The notebook has our own calibrated medians, with a citation. PNAS doesn't require permission for noncommercial use of a paper's tables with a full reference, but does for commercial use, such as a textbook for sale (rights page as archived in 2020; the current page blocks automated access). The dates are also in Neotoma under CC BY 4.0, which allows commercial use with attribution, so use that copy if this becomes a *Think Bayes* example: [St. Paul Island](https://doi.org/10.21233/37t7-fn18), [St. Paul Harbor](https://doi.org/10.21233/4ccf-1t84), [Northeast Point](https://doi.org/10.21233/tw1n-5t15) and Qagnax̂ Cave (site 22546)
 - [x] Check the formulas against published results; details in the working notes, including the original Strauss & Sadler paper, from Allen (2026-12-26)
 - [x] Notebook `notebooks/extinction.md`: posterior on a grid, classical estimates, dating error, trend in the finds, simulation of coverage, reader test; results in the working notes (2026-12-26)
 - [x] Removed the comparison with classical methods from the notebook, at Allen's suggestion; the cut material is in `articles/extinction/classical_methods.md` (2026-12-27)
 - [x] Run the notebook on Colab: no errors (2026-12-30)
 - [x] Allen reviewed the notebook (2026-12-28)
 - [ ] Decide whether it is also a *Think Bayes* example
+- [x] Social drafts: `jb/social/extinction_blog.md` (left out of the built site), with a figure (2026-12-30)
+- [ ] Allen edits the social drafts and posts them
 - [x] Draft `jb/extinction_blog.md`, with a reader test; figures from `articles/extinction/make_post_figs.py` (2026-12-28)
 - [x] Notebook and post committed and pushed, d6386cc (2026-12-29)
 - [x] Draft created on allendowney.com/blog, post 2076 (backup first; figures uploaded as media 2071–2075 with alt text; tags and SEO description set) (2026-12-30)

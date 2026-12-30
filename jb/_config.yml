@@ -2,6 +2,9 @@
 title: Probably Overthinking Blog
 author: Allen B. Downey
 
+# Drafts of social media posts are not part of the site.
+exclude_patterns: [_build, Thumbs.db, .DS_Store, "**.ipynb_checkpoints", "social/*"]
+
 execute:
   execute_notebooks: 'off'
 
